@@ -3,7 +3,7 @@
 **Path**: `visual`
 **Tag**: `visual`
 **Parent**: `mujoco`
-**Children**: `visual/headlight`, `visual/global`, `visual/quality`, `visual/map`, `visual/rgba`, `visual/probe`, `visual/ssao`, `visual/ssgi`, `visual/tonemapping`
+**Children**: `visual/headlight`, `visual/global`, `visual/quality`, `visual/map`, `visual/rgba`, `visual/fog`, `visual/gsplat`, `visual/probe`, `visual/ssao`, `visual/ssgi`, `visual/tonemapping`, `visual/bloom`
 **Rust Type**: `model::visual::Visual`
 
 Settings that affect the visualizer.
@@ -88,8 +88,9 @@ Settings that affect the quality of rendering.
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
-| `shadowsize` | `int` | yes | `1024` | This attribute specifies the size of the square texture used for directional and spot light  shadow mapping. Higher values result is smoother shadows. The size of the area over  which a light can cast shadows also affects smoothness, so these settings should be  adjusted jointly. |
-| `pointshadowsize` | `int` | yes | `512` | This attribute specifies the size of the square texture used for point light shadow  mapping. Higher values result is smoother shadows. The size of the area over which a  light can cast shadows also affects smoothness, so these settings should be adjusted  jointly. |
+| `numquads` | `int` | no | `4` | Number of quads along each axis of a rendered plane. |
+| `shadowsize` | `int` | no | `1024` | This attribute specifies the size of the square texture used for directional and spot light  shadow mapping. Higher values result is smoother shadows. The size of the area over  which a light can cast shadows also affects smoothness, so these settings should be  adjusted jointly. |
+| `pointshadowsize` | `int` | no | `512` | This attribute specifies the size of the square texture used for point light shadow  mapping. Higher values result is smoother shadows. The size of the area over which a  light can cast shadows also affects smoothness, so these settings should be adjusted  jointly. |
 
 ## visual/map
 
@@ -110,8 +111,8 @@ Scaling quantities and fog settings that affect both visualization and built-in 
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
-| `fogstart` | `real` | yes | `0.0` | The start position of the linear fog, as a multiplier of the model extent. The visualizer  can simulate linear fog, in the sense of OpenGL. The start position of the fog is the  model extent multiplied by the value of this attribute. |
-| `fogend` | `real` | yes | `0.0` | The end position of the linear fog, as a multiplier of the model extent. The end position  of the fog is the model extent multiplied by the value of this attribute. |
+| `fogstart` | `real` | no | `5000.0` | The start position of the linear fog, as a multiplier of the model extent. The visualizer  can simulate linear fog, in the sense of OpenGL. The start position of the fog is the  model extent multiplied by the value of this attribute. |
+| `fogend` | `real` | no | `5000.0` | The end position of the linear fog, as a multiplier of the model extent. The end position  of the fog is the model extent multiplied by the value of this attribute. |
 | `znear` | `real` | yes | `0.0` | The distance to the near clipping plane as a multiplier of the model extent. Setting it  too close causes loss of resolution in the depth buffer, while setting it too far causes  objects of interest to be clipped. Must be strictly positive. |
 | `zfar` | `real` | yes | `0.0` | The distance to the far clipping plane as a multiplier of the model extent. |
 | `envmapintensity` | `real` | yes | `0.0` | [MPEX] Intensity of the environment map. |
@@ -134,11 +135,63 @@ Color and transparency settings for various decorative objects in the visualizer
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
-| `fog` | `real(4)` | yes | `""` | When fog is enabled, the color of all pixels fades towards the color specified here. The  spatial extent of the fading is controlled by the fogstart and fogend attributes of the  map element. |
+| `fog` | `real(4)` | no | `"0.75 0.75 0.75 1.0"` | When fog is enabled, the color of all pixels fades towards the color specified here. The  spatial extent of the fading is controlled by the fogstart and fogend attributes of the  map element. |
 | `haze` | `real(4)` | no | — | Haze color at the horizon, used to transition between an infinite plane and a skybox  smoothly. To create a seamless transition, make sure the skybox colors near the horizon  are similar to the plane color/texture, and set the haze color somewhere in that color  gamut. |
 | `joint` | `real(4)` | yes | `""` | Color of the arrows used to render joint axes. If a joint is limited and the joint value  exceeds the limit, the constraint impedance is used to mix this color and the constraint  color. |
 | `bv` | `real(4)` | yes | `""` | Color used to render bounding volumes. |
 | `contactforce` | `real(4)` | yes | `""` | Color of the arrows used to render contact forces. When splitting of contact forces into  normal and tangential components is enabled, this color is used to render the normal  components. |
+
+## visual/fog [MPEX]
+
+**Path**: `visual/fog`
+**Tag**: `fog`
+**Parent**: `visual`
+**Children**: none
+**Rust Type**: `model::visual::Fog`
+
+Distance fog settings in world length units.
+
+Note
+
+ This Motphys extension overrides the official map and rgba fog fields as a whole.
+ Colors are sRGB artistic controls; atmospheric visibility uses 5% contrast.
+
+### Attributes
+
+| Name | Type | Required | Default | Description |
+|------|------|----------|---------|-------------|
+| `mode` | `string` | yes | — | [MPEX] Mutually exclusive distance fog mode. Choice: `disabled`, `linear`, `atmospheric`. |
+| `color` | `real(4)` | no | `"0.75 0.75 0.75 1.0"` | [MPEX] Fog color and opacity. |
+| `start` | `real` | no | `0.0` | [MPEX] Linear fog start distance in world length units. |
+| `end` | `real` | no | `100.0` | [MPEX] Linear fog end distance in world length units. |
+| `visibility` | `real` | no | `100.0` | [MPEX] Atmospheric visibility distance in world length units. |
+| `extinction` | `real(3)` | no | `"0.35 0.5 0.66"` | [MPEX] Atmospheric extinction color, an sRGB artistic control rather than density. |
+| `inscattering` | `real(3)` | no | `"0.8 0.844 1.0"` | [MPEX] Atmospheric inscattering color, an sRGB artistic control rather than density. |
+| `directionallightcolor` | `real(4)` | no | `"0.0 0.0 0.0 0.0"` | [MPEX] Directional-light scattering color and opacity; zero opacity disables the contribution. |
+| `directionallightexponent` | `real` | no | `8.0` | [MPEX] Nonnegative exponent controlling the directional-light scattering lobe. |
+
+## visual/gsplat [PRO]
+
+**Path**: `visual/gsplat`
+**Tag**: `gsplat`
+**Parent**: `visual`
+**Children**: none
+**Rust Type**: `model::visual::GaussianRenderSettings`
+
+Rendering path for Gaussian splats.
+
+### Attributes
+
+| Name | Type | Required | Default | Description |
+|------|------|----------|---------|-------------|
+| `quality` | `string` | no | `"high"` | [PRO] Selects compute, rasterized, or mesh-proxy rendering. Choice: `high`, `low`, `proxy`. |
+| `occlusioncull` | `bool` | no | `false` | [PRO] Use historical depth to cull occluded splats during High camera projection. |
+| `selfshadow` | `bool` | no | `false` | [PRO] Allow Gaussian splats to receive light shadows cast by Gaussian clouds during relighting. |
+| `opacitycull` | `real` | no | `0.0` | [PRO] Cull splats whose opacity after instance scaling falls below this threshold. |
+| `cast3dgsshadow` | `bool` | no | `true` | [PRO] Allow scene lights to include Gaussian casters in their shadow maps. |
+| `relighting` | `bool` | no | `false` | [PRO] Shade Gaussian splats with scene PBR lighting. When off, modulate captured color by mesh  shadows. |
+| `brightnessmultiplier` | `real` | no | `1.0` | [PRO] Multiply the linear RGB of Gaussian pixels during relighting. |
+| `nearcull` | `real` | no | `0.2` | [PRO] Distance from the near plane within which compute projection discards a splat. |
 
 ## visual/probe [MPEX]
 
@@ -157,8 +210,8 @@ Reflection probe settings.
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
 | `texture` | `string` | no | — | [MPEX] Texture asset name used as the reflection source for this probe. |
-| `position` | `real(3)` | yes | `"0.0 0.0 0.0"` | [MPEX] Position of the probe in world space. |
-| `scale` | `real(3)` | yes | `"1.0 1.0 1.0"` | [MPEX] Scale of the probe's influence volume. |
+| `position` | `real(3)` | no | `"0.0 0.0 0.0"` | [MPEX] Position of the probe in world space. |
+| `scale` | `real(3)` | no | `"1.0 1.0 1.0"` | [MPEX] Scale of the probe's influence volume. |
 
 ## visual/ssao [MPEX]
 
@@ -176,7 +229,7 @@ Screen-space ambient occlusion (SSAO) settings.
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
-| `active` | `bool` | yes | `false` | [MPEX] Whether SSAO post-processing is active. |
+| `active` | `bool` | no | `false` | [MPEX] Whether SSAO post-processing is active. |
 
 ## visual/ssgi [MPEX]
 
@@ -194,16 +247,16 @@ Screen-space global illumination (SSGI) settings.
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
-| `active` | `bool` | yes | `false` | [MPEX] Whether SSGI post-processing is active. |
-| `resolutionscale` | `int` | yes | `0` | [MPEX] Control the quality of the fast GI lighting.  Higher resolution scale uses less memory (buffer size = 1 / resolutionscale).  Value in 1, 2, 4 input other value will set as 2 |
-| `raycount` | `int` | yes | `0` | [MPEX] Amount of GI ray to trace for each pixel |
-| `stepcount` | `int` | yes | `0` | [MPEX] Amount of screen sample per GI ray |
-| `thickness` | `real` | yes | `0.0` | [MPEX] Geometric thickness of the surfaces when computing fast GI and ambient occlusion.  Reduces light leaking and missing contact occlusion. |
-| `intensity` | `real` | yes | `0.0` | [MPEX] GI intensity. |
-| `gidenoiseoffset` | `int` | yes | `0` | [MPEX] GI denoise pixel offset size, 0 mean no denoise. |
-| `rraycount` | `int` | yes | `0` | [MPEX] Amount of screen sample per reflection ray |
-| `rdenoiseoffset` | `int` | yes | `0` | [MPEX] Reflection denoise pixel offset size, 0 mean no denoise. |
-| `roughnessthreshold` | `real` | yes | `0.0` | [MPEX] Skip reflection raytrcaing when Roughness greater than roughness threshold default 0.3. |
+| `active` | `bool` | no | `false` | [MPEX] Whether SSGI post-processing is active. |
+| `resolutionscale` | `int` | no | `2` | [MPEX] Control the quality of the fast GI lighting.  Higher resolution scale uses less memory (buffer size = 1 / resolutionscale).  Value in 1, 2, 4 input other value will set as 2 |
+| `raycount` | `int` | no | `2` | [MPEX] Amount of GI ray to trace for each pixel |
+| `stepcount` | `int` | no | `8` | [MPEX] Amount of screen sample per GI ray |
+| `thickness` | `real` | no | `0.25` | [MPEX] Geometric thickness of the surfaces when computing fast GI and ambient occlusion.  Reduces light leaking and missing contact occlusion. |
+| `intensity` | `real` | no | `1.0` | [MPEX] GI intensity. |
+| `gidenoiseoffset` | `int` | no | `3` | [MPEX] GI denoise pixel offset size, 0 mean no denoise. |
+| `rraycount` | `int` | no | `32` | [MPEX] Amount of screen sample per reflection ray |
+| `rdenoiseoffset` | `int` | no | `3` | [MPEX] Reflection denoise pixel offset size, 0 mean no denoise. |
+| `roughnessthreshold` | `real` | no | `0.3` | [MPEX] Skip reflection raytrcaing when Roughness greater than roughness threshold default 0.3. |
 
 ## visual/tonemapping [MPEX]
 
@@ -221,5 +274,25 @@ Tonemapping settings.
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
-| `method` | `string` | yes | `"none"` | [MPEX] The tonemapping method to apply during rendering. Choice: `none`, `aces`. |
+| `method` | `string` | yes | — | [MPEX] The tonemapping method to apply during rendering. Choice: `none`, `aces`. |
+
+## visual/bloom [MPEX]
+
+**Path**: `visual/bloom`
+**Tag**: `bloom`
+**Parent**: `visual`
+**Children**: none
+**Rust Type**: `model::visual::Bloom`
+
+Bloom post-processing settings.
+
+ Controls bright-region light scattering for ordinary RGB cameras.
+
+### Attributes
+
+| Name | Type | Required | Default | Description |
+|------|------|----------|---------|-------------|
+| `threshold` | `real` | no | `1.0` | [MPEX] Brightness threshold used to extract bloom source pixels. |
+| `thresholdsoftness` | `real` | no | `0.0` | [MPEX] Softness of the brightness threshold. |
+| `intensity` | `real` | no | `0.15` | [MPEX] Bloom scattering intensity. |
 

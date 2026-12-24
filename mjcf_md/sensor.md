@@ -28,8 +28,8 @@ Common sensor data for sensors that attach to a site.
 |------|------|----------|---------|-------------|
 | `site` | `string` | yes | `""""` | The name of the site where the sensor is mounted. The sensor is centered and aligned  with the site local frame. |
 | `name` | `string` | no | — | Name of the sensor. |
-| `noise` | `real` | yes | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
-| `cutoff` | `real` | yes | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
+| `noise` | `real` | no | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
+| `cutoff` | `real` | no | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
 | `user` | `int(n)` | yes | `""` | User-defined scalar data associated with the sensor. These values are not used by  the simulator and are passed through to the model without change. |
 
 ## sensor/accelerometer
@@ -52,8 +52,8 @@ Common sensor data for sensors that attach to a site.
 |------|------|----------|---------|-------------|
 | `site` | `string` | yes | `""""` | The name of the site where the sensor is mounted. The sensor is centered and aligned  with the site local frame. |
 | `name` | `string` | no | — | Name of the sensor. |
-| `noise` | `real` | yes | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
-| `cutoff` | `real` | yes | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
+| `noise` | `real` | no | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
+| `cutoff` | `real` | no | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
 | `user` | `int(n)` | yes | `""` | User-defined scalar data associated with the sensor. These values are not used by  the simulator and are passed through to the model without change. |
 
 ## sensor/velocimeter
@@ -76,8 +76,8 @@ Common sensor data for sensors that attach to a site.
 |------|------|----------|---------|-------------|
 | `site` | `string` | yes | `""""` | The name of the site where the sensor is mounted. The sensor is centered and aligned  with the site local frame. |
 | `name` | `string` | no | — | Name of the sensor. |
-| `noise` | `real` | yes | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
-| `cutoff` | `real` | yes | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
+| `noise` | `real` | no | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
+| `cutoff` | `real` | no | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
 | `user` | `int(n)` | yes | `""` | User-defined scalar data associated with the sensor. These values are not used by  the simulator and are passed through to the model without change. |
 
 ## sensor/gyro
@@ -100,8 +100,8 @@ Common sensor data for sensors that attach to a site.
 |------|------|----------|---------|-------------|
 | `site` | `string` | yes | `""""` | The name of the site where the sensor is mounted. The sensor is centered and aligned  with the site local frame. |
 | `name` | `string` | no | — | Name of the sensor. |
-| `noise` | `real` | yes | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
-| `cutoff` | `real` | yes | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
+| `noise` | `real` | no | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
+| `cutoff` | `real` | no | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
 | `user` | `int(n)` | yes | `""` | User-defined scalar data associated with the sensor. These values are not used by  the simulator and are passed through to the model without change. |
 
 ## sensor/jointpos
@@ -125,8 +125,8 @@ Common sensor data for sensors that attach to a scalar joint.
 |------|------|----------|---------|-------------|
 | `joint` | `string` | yes | `""""` | The name of the joint to which the sensor is attached. For most joint sensors only  scalar joints (slide or hinge) can be referenced; for ballquat and ballangvel the  referenced joint must be a ball joint. |
 | `name` | `string` | no | — | Name of the sensor. |
-| `noise` | `real` | yes | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
-| `cutoff` | `real` | yes | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
+| `noise` | `real` | no | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
+| `cutoff` | `real` | no | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
 | `user` | `int(n)` | yes | `""` | User-defined scalar data associated with the sensor. These values are not used by  the simulator and are passed through to the model without change. |
 
 ## sensor/jointvel
@@ -150,8 +150,8 @@ Common sensor data for sensors that attach to a scalar joint.
 |------|------|----------|---------|-------------|
 | `joint` | `string` | yes | `""""` | The name of the joint to which the sensor is attached. For most joint sensors only  scalar joints (slide or hinge) can be referenced; for ballquat and ballangvel the  referenced joint must be a ball joint. |
 | `name` | `string` | no | — | Name of the sensor. |
-| `noise` | `real` | yes | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
-| `cutoff` | `real` | yes | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
+| `noise` | `real` | no | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
+| `cutoff` | `real` | no | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
 | `user` | `int(n)` | yes | `""` | User-defined scalar data associated with the sensor. These values are not used by  the simulator and are passed through to the model without change. |
 
 ## sensor/framepos
@@ -179,13 +179,13 @@ Note
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
-| `objtype` | `string` | yes | `"body"` | The type of object to which the sensor is attached. This must be an object type  that has a spatial frame. \"body\" refers to the inertial frame of the body, while  \"xbody\" refers to the regular frame of the body (usually centered at the joint  with the parent body). Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
+| `objtype` | `string` | yes | — | The type of object to which the sensor is attached. This must be an object type  that has a spatial frame. \"body\" refers to the inertial frame of the body, while  \"xbody\" refers to the regular frame of the body (usually centered at the joint  with the parent body). Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
 | `objname` | `string` | yes | `""""` | The name of the object to which the sensor is attached. |
 | `reftype` | `string` | no | — | The type of object to which the frame-of-reference is attached. The semantics are  identical to the objtype attribute. If reftype and refname are both given, the  sensor values will be measured with respect to this frame. Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
 | `refname` | `string` | no | — | The name of the object to which the frame-of-reference is attached. If reftype and  refname are both given, the sensor values will be measured with respect to the  frame defined by this object. |
 | `name` | `string` | no | — | Name of the sensor. |
-| `noise` | `real` | yes | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
-| `cutoff` | `real` | yes | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
+| `noise` | `real` | no | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
+| `cutoff` | `real` | no | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
 | `user` | `int(n)` | yes | `""` | User-defined scalar data associated with the sensor. These values are not used by  the simulator and are passed through to the model without change. |
 
 ## sensor/framequat
@@ -213,13 +213,13 @@ Note
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
-| `objtype` | `string` | yes | `"body"` | The type of object to which the sensor is attached. This must be an object type  that has a spatial frame. \"body\" refers to the inertial frame of the body, while  \"xbody\" refers to the regular frame of the body (usually centered at the joint  with the parent body). Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
+| `objtype` | `string` | yes | — | The type of object to which the sensor is attached. This must be an object type  that has a spatial frame. \"body\" refers to the inertial frame of the body, while  \"xbody\" refers to the regular frame of the body (usually centered at the joint  with the parent body). Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
 | `objname` | `string` | yes | `""""` | The name of the object to which the sensor is attached. |
 | `reftype` | `string` | no | — | The type of object to which the frame-of-reference is attached. The semantics are  identical to the objtype attribute. If reftype and refname are both given, the  sensor values will be measured with respect to this frame. Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
 | `refname` | `string` | no | — | The name of the object to which the frame-of-reference is attached. If reftype and  refname are both given, the sensor values will be measured with respect to the  frame defined by this object. |
 | `name` | `string` | no | — | Name of the sensor. |
-| `noise` | `real` | yes | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
-| `cutoff` | `real` | yes | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
+| `noise` | `real` | no | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
+| `cutoff` | `real` | no | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
 | `user` | `int(n)` | yes | `""` | User-defined scalar data associated with the sensor. These values are not used by  the simulator and are passed through to the model without change. |
 
 ## sensor/framexaxis
@@ -247,13 +247,13 @@ Note
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
-| `objtype` | `string` | yes | `"body"` | The type of object to which the sensor is attached. This must be an object type  that has a spatial frame. \"body\" refers to the inertial frame of the body, while  \"xbody\" refers to the regular frame of the body (usually centered at the joint  with the parent body). Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
+| `objtype` | `string` | yes | — | The type of object to which the sensor is attached. This must be an object type  that has a spatial frame. \"body\" refers to the inertial frame of the body, while  \"xbody\" refers to the regular frame of the body (usually centered at the joint  with the parent body). Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
 | `objname` | `string` | yes | `""""` | The name of the object to which the sensor is attached. |
 | `reftype` | `string` | no | — | The type of object to which the frame-of-reference is attached. The semantics are  identical to the objtype attribute. If reftype and refname are both given, the  sensor values will be measured with respect to this frame. Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
 | `refname` | `string` | no | — | The name of the object to which the frame-of-reference is attached. If reftype and  refname are both given, the sensor values will be measured with respect to the  frame defined by this object. |
 | `name` | `string` | no | — | Name of the sensor. |
-| `noise` | `real` | yes | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
-| `cutoff` | `real` | yes | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
+| `noise` | `real` | no | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
+| `cutoff` | `real` | no | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
 | `user` | `int(n)` | yes | `""` | User-defined scalar data associated with the sensor. These values are not used by  the simulator and are passed through to the model without change. |
 
 ## sensor/frameyaxis
@@ -281,13 +281,13 @@ Note
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
-| `objtype` | `string` | yes | `"body"` | The type of object to which the sensor is attached. This must be an object type  that has a spatial frame. \"body\" refers to the inertial frame of the body, while  \"xbody\" refers to the regular frame of the body (usually centered at the joint  with the parent body). Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
+| `objtype` | `string` | yes | — | The type of object to which the sensor is attached. This must be an object type  that has a spatial frame. \"body\" refers to the inertial frame of the body, while  \"xbody\" refers to the regular frame of the body (usually centered at the joint  with the parent body). Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
 | `objname` | `string` | yes | `""""` | The name of the object to which the sensor is attached. |
 | `reftype` | `string` | no | — | The type of object to which the frame-of-reference is attached. The semantics are  identical to the objtype attribute. If reftype and refname are both given, the  sensor values will be measured with respect to this frame. Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
 | `refname` | `string` | no | — | The name of the object to which the frame-of-reference is attached. If reftype and  refname are both given, the sensor values will be measured with respect to the  frame defined by this object. |
 | `name` | `string` | no | — | Name of the sensor. |
-| `noise` | `real` | yes | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
-| `cutoff` | `real` | yes | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
+| `noise` | `real` | no | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
+| `cutoff` | `real` | no | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
 | `user` | `int(n)` | yes | `""` | User-defined scalar data associated with the sensor. These values are not used by  the simulator and are passed through to the model without change. |
 
 ## sensor/framezaxis
@@ -315,13 +315,13 @@ Note
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
-| `objtype` | `string` | yes | `"body"` | The type of object to which the sensor is attached. This must be an object type  that has a spatial frame. \"body\" refers to the inertial frame of the body, while  \"xbody\" refers to the regular frame of the body (usually centered at the joint  with the parent body). Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
+| `objtype` | `string` | yes | — | The type of object to which the sensor is attached. This must be an object type  that has a spatial frame. \"body\" refers to the inertial frame of the body, while  \"xbody\" refers to the regular frame of the body (usually centered at the joint  with the parent body). Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
 | `objname` | `string` | yes | `""""` | The name of the object to which the sensor is attached. |
 | `reftype` | `string` | no | — | The type of object to which the frame-of-reference is attached. The semantics are  identical to the objtype attribute. If reftype and refname are both given, the  sensor values will be measured with respect to this frame. Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
 | `refname` | `string` | no | — | The name of the object to which the frame-of-reference is attached. If reftype and  refname are both given, the sensor values will be measured with respect to the  frame defined by this object. |
 | `name` | `string` | no | — | Name of the sensor. |
-| `noise` | `real` | yes | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
-| `cutoff` | `real` | yes | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
+| `noise` | `real` | no | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
+| `cutoff` | `real` | no | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
 | `user` | `int(n)` | yes | `""` | User-defined scalar data associated with the sensor. These values are not used by  the simulator and are passed through to the model without change. |
 
 ## sensor/framelinvel
@@ -349,13 +349,13 @@ Note
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
-| `objtype` | `string` | yes | `"body"` | The type of object to which the sensor is attached. This must be an object type  that has a spatial frame. \"body\" refers to the inertial frame of the body, while  \"xbody\" refers to the regular frame of the body (usually centered at the joint  with the parent body). Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
+| `objtype` | `string` | yes | — | The type of object to which the sensor is attached. This must be an object type  that has a spatial frame. \"body\" refers to the inertial frame of the body, while  \"xbody\" refers to the regular frame of the body (usually centered at the joint  with the parent body). Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
 | `objname` | `string` | yes | `""""` | The name of the object to which the sensor is attached. |
 | `reftype` | `string` | no | — | The type of object to which the frame-of-reference is attached. The semantics are  identical to the objtype attribute. If reftype and refname are both given, the  sensor values will be measured with respect to this frame. Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
 | `refname` | `string` | no | — | The name of the object to which the frame-of-reference is attached. If reftype and  refname are both given, the sensor values will be measured with respect to the  frame defined by this object. |
 | `name` | `string` | no | — | Name of the sensor. |
-| `noise` | `real` | yes | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
-| `cutoff` | `real` | yes | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
+| `noise` | `real` | no | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
+| `cutoff` | `real` | no | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
 | `user` | `int(n)` | yes | `""` | User-defined scalar data associated with the sensor. These values are not used by  the simulator and are passed through to the model without change. |
 
 ## sensor/frameangvel
@@ -383,13 +383,13 @@ Note
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
-| `objtype` | `string` | yes | `"body"` | The type of object to which the sensor is attached. This must be an object type  that has a spatial frame. \"body\" refers to the inertial frame of the body, while  \"xbody\" refers to the regular frame of the body (usually centered at the joint  with the parent body). Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
+| `objtype` | `string` | yes | — | The type of object to which the sensor is attached. This must be an object type  that has a spatial frame. \"body\" refers to the inertial frame of the body, while  \"xbody\" refers to the regular frame of the body (usually centered at the joint  with the parent body). Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
 | `objname` | `string` | yes | `""""` | The name of the object to which the sensor is attached. |
 | `reftype` | `string` | no | — | The type of object to which the frame-of-reference is attached. The semantics are  identical to the objtype attribute. If reftype and refname are both given, the  sensor values will be measured with respect to this frame. Choice: `body`, `xbody`, `geom`, `site`, `camera`. |
 | `refname` | `string` | no | — | The name of the object to which the frame-of-reference is attached. If reftype and  refname are both given, the sensor values will be measured with respect to the  frame defined by this object. |
 | `name` | `string` | no | — | Name of the sensor. |
-| `noise` | `real` | yes | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
-| `cutoff` | `real` | yes | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
+| `noise` | `real` | no | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
+| `cutoff` | `real` | no | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
 | `user` | `int(n)` | yes | `""` | User-defined scalar data associated with the sensor. These values are not used by  the simulator and are passed through to the model without change. |
 
 ## sensor/subtreecom
@@ -412,8 +412,8 @@ Common sensor data for sensors that are rooted at a body.
 |------|------|----------|---------|-------------|
 | `body` | `string` | yes | `""""` | The name of the body where the kinematic subtree is rooted. |
 | `name` | `string` | no | — | Name of the sensor. |
-| `noise` | `real` | yes | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
-| `cutoff` | `real` | yes | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
+| `noise` | `real` | no | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
+| `cutoff` | `real` | no | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
 | `user` | `int(n)` | yes | `""` | User-defined scalar data associated with the sensor. These values are not used by  the simulator and are passed through to the model without change. |
 
 ## sensor/subtreelinvel
@@ -436,8 +436,8 @@ Common sensor data for sensors that are rooted at a body.
 |------|------|----------|---------|-------------|
 | `body` | `string` | yes | `""""` | The name of the body where the kinematic subtree is rooted. |
 | `name` | `string` | no | — | Name of the sensor. |
-| `noise` | `real` | yes | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
-| `cutoff` | `real` | yes | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
+| `noise` | `real` | no | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
+| `cutoff` | `real` | no | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
 | `user` | `int(n)` | yes | `""` | User-defined scalar data associated with the sensor. These values are not used by  the simulator and are passed through to the model without change. |
 
 ## sensor/subtreeangmom
@@ -460,8 +460,8 @@ Common sensor data for sensors that are rooted at a body.
 |------|------|----------|---------|-------------|
 | `body` | `string` | yes | `""""` | The name of the body where the kinematic subtree is rooted. |
 | `name` | `string` | no | — | Name of the sensor. |
-| `noise` | `real` | yes | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
-| `cutoff` | `real` | yes | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
+| `noise` | `real` | no | `0.0` | The standard deviation of zero-mean Gaussian noise added to the sensor output. Noise  is added in the same units as the sensor output. |
+| `cutoff` | `real` | no | `0.0` | The cutoff value for the sensor output. If the sensor output exceeds this value in  absolute terms, it is clipped to this value. |
 | `user` | `int(n)` | yes | `""` | User-defined scalar data associated with the sensor. These values are not used by  the simulator and are passed through to the model without change. |
 
 ## sensor/contact
@@ -502,9 +502,9 @@ Note
 | `subtree1` | `string` | no | — | Name of the first body subtree used to filter contacts. All contacts involving any  geom in this subtree will be considered. Must be paired with subtree2; cannot be  combined with geom, body, or site filters. |
 | `subtree2` | `string` | no | — | Name of the second body subtree used to filter contacts. Must be paired with  subtree1; cannot be combined with geom, body, or site filters. |
 | `site` | `string` | no | — | Name of the site used to filter contacts. Contacts associated with this site will  be considered. Cannot be combined with geom, body, or subtree filters. |
-| `num` | `int` | yes | `1` | The maximum number of contacts to detect and report. When more contacts are found  than this value, only the first contacts (up to this limit) are used, unless a  reduction method is specified. |
-| `data` | `real(n)` | yes | `"found"` | The type or types of contact data to report in the sensor output. Multiple data  types may be listed in sequence. |
-| `reduce` | `string` | yes | `"none"` | The method used to reduce multiple contacts to a single output value. Choice: `none`, `mindist`, `maxforce`, `netforce`. |
+| `num` | `int` | no | `1` | The maximum number of contacts to detect and report. When more contacts are found  than this value, only the first contacts (up to this limit) are used, unless a  reduction method is specified. |
+| `data` | `real(n)` | no | `"found"` | The type or types of contact data to report in the sensor output. Multiple data  types may be listed in sequence. |
+| `reduce` | `string` | no | `"none"` | The method used to reduce multiple contacts to a single output value. Choice: `none`, `mindist`, `maxforce`, `netforce`. |
 
 ## sensor/lidar [MPEX]
 
@@ -529,7 +529,7 @@ Note
 | `name` | `string` | no | — | [MPEX] Name of the sensor. |
 | `asset` | `string` | yes | `""""` | [MPEX] Name of the required `asset/lidar` profile. |
 | `site` | `string` | yes | `""""` | [MPEX] The site whose local frame defines the ray origins and directions. This attribute is  required on sensor instances and is not supplied by `asset/lidar`. |
-| `exclude` | `string` | yes | `"parentbody"` | [MPEX] Self-filter policy for colliders belonging to the sensor's parent hierarchy. Choice: `none`, `parentbody`, `parentsubtree`. |
+| `exclude` | `string` | no | `"parentbody"` | [MPEX] Self-filter policy for colliders belonging to the sensor's parent hierarchy. Choice: `none`, `parentbody`, `parentsubtree`. |
 | `hz` | `real` | no | — | [MPEX] Full-scan rate in hertz. If omitted, the complete pattern is sampled every physics step. |
 | `returns` | `string` | no | — | [MPEX] Space-separated selection of output fields: distance, point, time_offset, and normal.  Distance is required. Token order does not affect the output layout: each ray always writes  distance, point(x, y, z), time_offset, then normal(x, y, z), omitting unselected fields.  For example, \"normal distance\" produces distance followed by the three normal components. |
 
@@ -555,15 +555,15 @@ Note
 |------|------|----------|---------|-------------|
 | `name` | `string` | no | — | [MPEX] Name of the sensor. |
 | `site` | `string` | yes | `""""` | [MPEX] Mounting site defining the optical frame. |
-| `width` | `int` | yes | `1` | [MPEX] Number of pixel columns. |
-| `height` | `int` | yes | `1` | [MPEX] Number of pixel rows. |
-| `projection` | `string` | yes | `"pinhole"` | [MPEX] Camera projection determining the local ray geometry. Choice: `pinhole`, `orthographic`. |
-| `intrinsics` | `real(4)` | yes | `"1.0 1.0 0.5 0.5"` | [MPEX] Pinhole-only intrinsics in pixels, ordered fx, fy, cx, cy. |
+| `width` | `int` | no | `1` | [MPEX] Number of pixel columns. |
+| `height` | `int` | no | `1` | [MPEX] Number of pixel rows. |
+| `projection` | `string` | no | `"pinhole"` | [MPEX] Camera projection determining the local ray geometry. Choice: `pinhole`, `orthographic`. |
+| `intrinsics` | `real(4)` | no | `"1.0 1.0 0.5 0.5"` | [MPEX] Pinhole-only intrinsics in pixels, ordered fx, fy, cx, cy. |
 | `spacing` | `real(2)` | no | — | [MPEX] Orthographic-only positive spacing between adjacent pixel origins in x and y. |
-| `near` | `real` | yes | `0.0` | [MPEX] Minimum accepted optical-axis depth. |
-| `far` | `real` | yes | `100.0` | [MPEX] Maximum accepted optical-axis depth. |
-| `update_period` | `real` | yes | `0.0` | [MPEX] Snapshot period in simulation seconds; zero samples every physics step. |
-| `exclude` | `string` | yes | `"parentbody"` | [MPEX] Self-filter policy for the mounting body's hierarchy. Choice: `none`, `parentbody`, `parentsubtree`. |
+| `near` | `real` | no | `0.0` | [MPEX] Minimum accepted optical-axis depth. |
+| `far` | `real` | no | `100.0` | [MPEX] Maximum accepted optical-axis depth. |
+| `update_period` | `real` | no | `0.0` | [MPEX] Snapshot period in simulation seconds; zero samples every physics step. |
+| `exclude` | `string` | no | `"parentbody"` | [MPEX] Self-filter policy for the mounting body's hierarchy. Choice: `none`, `parentbody`, `parentsubtree`. |
 | `groups` | `int(n)` | no | — | [MPEX] Optional collision geom group whitelist with integer group IDs in 0..=255.  An empty list includes no collider; valid IDs need not be used by a geom. |
 | `returns` | `string` | no | — | [MPEX] Space-separated output set: depth, distance, point, normal.  At least one of depth or distance is required; field order is fixed independently of token  order. |
 

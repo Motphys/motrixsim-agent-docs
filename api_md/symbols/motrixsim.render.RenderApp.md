@@ -81,18 +81,21 @@ The widgets module of the render app.
 | `__enter__` | `(self) -> RenderApp` |  |
 | `__exit__` | `(self, exc_type: Any, _exc_val: Any, _exc_tb: Any) -> bool` |  |
 | `__new__` | `(cls, log_level: str = 'WARN', headless: bool = False, enable_render_diagnostics: bool = False, blueprint: Optional[Any] = None) -> RenderApp` | Create a new RenderApp instance. |
-| `_configure_deformable_geometry` | `(self, deformable_geometry: Optional[DeformableGeometryLayout] = None) -> None` | Configure the scene's deformable geometry for the next `launch`. |
 | `_queue_deformable_geometry` | `(self, deformable_geometry: Optional[DeformableGeometryFrame] = None) -> None` | Queue one scene deformable geometry frame for the next render sync. |
 | `close` | `(self) -> None` | Close the render app and release its backend resources. |
-| `create_image` | `(self, pixels: numpy.typing.NDArray[numpy.uint8], is_srgb: bool = True, keep_in_cpu: bool = True) -> Image` | Create an image from a numpy array of pixel data. |
+| `create_image` | `(self, pixels: numpy.typing.NDArray[numpy.uint8], is_srgb: bool = True, keep_in_cpu: bool = True) -> Texture` | Deprecated alias of `create_texture`. |
+| `create_texture` | `(self, pixels: numpy.typing.NDArray[numpy.uint8], is_srgb: bool = True) -> Texture` | Create a texture from raw pixel data. |
 | `get_camera` | `(self, index: int) -> Optional[RenderCamera]` | Get a render camera instance. |
-| `get_texture_image` | `(self, name: str) -> Image` | Get the image handle of a texture loaded by name. |
+| `get_texture` | `(self, name: str) -> Texture` | Get the texture loaded under `name`. |
+| `get_texture_image` | `(self, name: str) -> Texture` | Deprecated alias of `get_texture`. |
 | `hide` | `(self, view: Optional[Any] = None, *, title: Optional[str] = None, include: Optional[Sequence[str]] = None, exclude: Optional[Sequence[str]] = None) -> None` | Hide one Viewer View declaration, or live Views selected by final title. |
 | `launch` | `(self, model: SceneModel, batch: int = 1, render_offset: Optional[Sequence[Sequence[float]]] = None, render_settings: RenderSettings = ...) -> None` | Load a model into the render app. |
+| `load_texture` | `(self, path: str, is_srgb: bool = True) -> Texture` | Load a texture from an image file. |
 | `rebuild` | `(self, frame: Frame) -> None` | Mark one custom UI Frame dirty for rebuilding at the next synchronization point. |
+| `set_active_viewport_camera` | `(self, camera: Optional[Camera]) -> None` | Queue a camera change for the last viewport to receive input. |
 | `set_all_scene_vis` | `(self, visible: bool) -> None` |  |
-| `set_main_camera` | `(self, camera: Optional[Camera]) -> None` | Set the main camera of the render app. |
 | `set_scene_vis` | `(self, indices: Sequence[int], visible: bool) -> None` |  |
+| `set_viewport_camera` | `(self, view: View, camera: Optional[Camera]) -> None` | Queue a camera binding change for one explicit View. |
 | `show` | `(self, view: Optional[Any] = None, *, select: bool = False, title: Optional[str] = None, include: Optional[Sequence[str]] = None, exclude: Optional[Sequence[str]] = None) -> None` | Show one Viewer View declaration, or restore hidden Views selected by final title. |
 | `sync` | `(self, data: Any, wait: bool = False) -> None` | Synchronize the render app backend with python data. |
 
@@ -136,14 +139,6 @@ Create a new RenderApp instance.
         Raises:
             InvalidArgumentError: If `blueprint` is provided while `headless=True` or on WASM.
 
-### _configure_deformable_geometry
-
-```python
-def _configure_deformable_geometry(self, deformable_geometry: Optional[DeformableGeometryLayout] = None) -> None
-```
-
-Configure the scene's deformable geometry for the next `launch`.
-
 ### _queue_deformable_geometry
 
 ```python
@@ -169,25 +164,50 @@ Close the render app and release its backend resources.
 ### create_image
 
 ```python
-def create_image(self, pixels: numpy.typing.NDArray[numpy.uint8], is_srgb: bool = True, keep_in_cpu: bool = True) -> Image
+def create_image(self, pixels: numpy.typing.NDArray[numpy.uint8], is_srgb: bool = True, keep_in_cpu: bool = True) -> Texture
 ```
 
-Create an image from a numpy array of pixel data.
+Deprecated alias of `create_texture`.
+
+        Note:
+            Kept so pre-refactor call sites keep working. `keep_in_cpu` is accepted and ignored:
+            the CPU pixels always stay owned by the app's image asset, so ``pixels`` stays readable.
 
         Args:
-            pixels: A 3D numpy array with shape `(height, width, channels)`
-                where channels is either 3 (RGB) or 4 (RGBA). The array must be contiguous and
-                contain uint8 values in the range [0, 255].
-            is_srgb: Whether the image is in sRGB color space. Default is True.
-            keep_in_cpu: Whether to keep the image data in CPU memory after uploading
-                to GPU. If False, pixel data cannot be accessed after upload. Default is True.
+            pixels: Same as `create_texture`.
+            is_srgb: Same as `create_texture`.
+            keep_in_cpu: Ignored; accepted for source compatibility only.
 
         Returns:
-            Image: A handle to the created image asset that can be used for textures,
-                materials, etc.
+            Texture: The created texture, owned by this app.
 
         Raises:
-            InvalidArgumentError: If the array shape is invalid or not contiguous.
+            Same as `create_texture`.
+
+### create_texture
+
+```python
+def create_texture(self, pixels: numpy.typing.NDArray[numpy.uint8], is_srgb: bool = True) -> Texture
+```
+
+Create a texture from raw pixel data.
+
+        Note:
+            This is the "raw pixels -> texture" entry point only. To upload pixel data you already
+            hold (for example a capture result), use `Image.to_texture(app)` instead.
+
+        Args:
+            pixels: A 3D uint8 array with shape `(height, width, channels)` where
+                channels is 3 (RGB) or 4 (RGBA). The array must be contiguous.
+            is_srgb: Whether the pixels are sRGB encoded. Defaults to True.
+
+        Returns:
+            Texture: The created texture, owned by this app.
+
+        Raises:
+            TypeError: If ``pixels`` is not a 3D uint8 array.
+            InvalidArgumentError: If the channel count, the dimensions or the memory layout is
+                invalid.
             OtherRenderError: If image creation fails.
 
 ### get_camera
@@ -198,23 +218,42 @@ def get_camera(self, index: int) -> Optional[RenderCamera]
 
 Get a render camera instance.
 
-### get_texture_image
+### get_texture
 
 ```python
-def get_texture_image(self, name: str) -> Image
+def get_texture(self, name: str) -> Texture
 ```
 
-Get the image handle of a texture loaded by name.
+Get the texture loaded under `name`.
 
-        This is typically used to access `TextureSource.Pixels` textures at runtime
-        so their pixel data can be read or updated.
+        This is typically used to access `TextureSource.Pixels` textures at runtime so their pixel
+        data can be read or updated.
 
         Args:
             name: The texture name as defined in the MSD assets.
 
         Returns:
-            Image: A handle to the texture's image. Updating its pixels will update the
-                rendered texture in the scene.
+            Texture: The texture asset. Updating its pixels updates the rendered texture.
+
+        Raises:
+            InvalidArgumentError: If no texture with the given name was found.
+
+### get_texture_image
+
+```python
+def get_texture_image(self, name: str) -> Texture
+```
+
+Deprecated alias of `get_texture`.
+
+        Note:
+            Kept so pre-refactor call sites keep working.
+
+        Args:
+            name: The texture name as defined in the MSD assets.
+
+        Returns:
+            Texture: The texture asset.
 
         Raises:
             InvalidArgumentError: If no texture with the given name was found.
@@ -262,6 +301,34 @@ Load a model into the render app.
             InvalidFileError: If there are issues with file operations.
             OtherRenderError: For other unexpected errors.
 
+        Note:
+            Renderer preparation errors leave the previous scene and current model
+            active. Export buffers are loaded after the scene and model switch, so an
+            export buffer timeout leaves the new scene and model active.
+
+### load_texture
+
+```python
+def load_texture(self, path: str, is_srgb: bool = True) -> Texture
+```
+
+Load a texture from an image file.
+
+        Note:
+            The file is decoded on the CPU and uploaded immediately; the texture gets the same
+            ``Single`` layout as any other non-atlas texture. 8-bit RGB/RGBA files keep their
+            channel count; other layouts are converted to RGBA.
+
+        Args:
+            path: Path to an image file.
+            is_srgb: Whether the file's pixels are sRGB encoded. Defaults to True.
+
+        Returns:
+            Texture: The created texture, owned by this app.
+
+        Raises:
+            InvalidFileError: If the file cannot be opened or decoded.
+
 ### rebuild
 
 ```python
@@ -277,29 +344,40 @@ Mark one custom UI Frame dirty for rebuilding at the next synchronization point.
             RenderClosedError: If the render app is closed.
             InvalidArgumentError: If `frame` is not managed by this RenderApp blueprint.
 
+### set_active_viewport_camera
+
+```python
+def set_active_viewport_camera(self, camera: Optional[Camera]) -> None
+```
+
+Queue a camera change for the last viewport to receive input.
+
+        Rust resolves the target when the command executes. An unavailable target fails,
+        without choosing another viewport. Execution errors are logged by the Editor.
+        None selects the system camera.
+
 ### set_all_scene_vis
 
 ```python
 def set_all_scene_vis(self, visible: bool) -> None
 ```
 
-### set_main_camera
-
-```python
-def set_main_camera(self, camera: Optional[Camera]) -> None
-```
-
-Set the main camera of the render app.
-
-        Args:
-            camera: The camera to set as the main camera. If None, the system
-            camera will be used.
-
 ### set_scene_vis
 
 ```python
 def set_scene_vis(self, indices: Sequence[int], visible: bool) -> None
 ```
+
+### set_viewport_camera
+
+```python
+def set_viewport_camera(self, view: View, camera: Optional[Camera]) -> None
+```
+
+Queue a camera binding change for one explicit View.
+
+        None selects the system camera. Hidden live Views may be changed. Invalid or closed
+        Views are never redirected. Execution errors are logged by the Editor.
 
 ### show
 

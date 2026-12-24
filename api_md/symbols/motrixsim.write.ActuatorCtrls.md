@@ -4,11 +4,13 @@ Module: [`motrixsim.write`](../modules/motrixsim.write.md)
 
 A write source for actuator control values.
 
+    None selects all actuators in model order.
+
 ## Properties
 
 | Name | Type | Description |
 |------|------|-------------|
-| `selection` | `Optional[list[Any]]` | list[str] \| list[int] \| None: Target actuators given by names or indices, or `None` |
+| `selection` | `Optional[list[Any]]` | Targets by name or index; None selects eligible targets in model order. |
 
 ### selection
 
@@ -16,14 +18,14 @@ A write source for actuator control values.
 selection: Optional[list[Any]]
 ```
 
-list[str] | list[int] | None: Target actuators given by names or indices, or `None`
-    for all actuators in model order.
+Targets by name or index; None selects eligible targets in model order.
+    See the class documentation for eligibility.
 
 ## Methods
 
 | Name | Signature | Description |
 |------|-----------|-------------|
-| `__new__` | `(cls, selection: Optional[Any] = None) -> ActuatorCtrls` | Create a write source for actuator control values selected by names or indices. |
+| `__new__` | `(cls, selection: Optional[Any] = None) -> ActuatorCtrls` | Create a write source. See the class documentation for values and eligibility. |
 
 ### __new__
 
@@ -31,10 +33,10 @@ list[str] | list[int] | None: Target actuators given by names or indices, or `No
 def __new__(cls, selection: Optional[Any] = None) -> ActuatorCtrls
 ```
 
-Create a write source for actuator control values selected by names or indices.
+Create a write source. See the class documentation for values and eligibility.
 
         Args:
-            selection: Actuators given by names or
-                indices, or `None` for all actuators in model order. The given order defines the
-                buffer layout; names and indices must not be mixed and duplicates are rejected
-                at compile time.
+            selection: Target entities.
+                None selects eligible targets in model order. Explicit order is preserved.
+                Names and indices must not be mixed; duplicate or ineligible targets are rejected.
+                An empty list selects no targets.

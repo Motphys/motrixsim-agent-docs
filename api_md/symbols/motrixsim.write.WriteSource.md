@@ -8,10 +8,15 @@ A fixed-width physics data target used to compile a write plan.
     `BodyRotation`, `BodyLinearVelocity`, `AddBodyLinearVelocity`, `BodyAngularVelocity`,
     `BodyJointPosition`,
     `BodyJointVelocity`, `JointQuaternion`, `JointAngularVelocity`, `ActuatorKpOverride`,
-    `ActuatorDampingOverride`, `LinkMassOverride`,
-    `LinkCenterOfMassOverride`, `GeomFrictionOverride`, `GeomSizeOverride`, `GeomPoseOverride`,
-    `GeomActiveOverride`, and `GeomShapeOverride`. Construct the concrete sources
-    directly; this base only types the values accepted by `SceneModel.compile_write`.
+    `ActuatorDampingOverride`, `ActuatorForceRangeOverride`, `JointArmatureOverride`,
+    `JointDampingOverride`,
+    `JointFrictionLossOverride`,
+    `LinkExternalWrench`, `LinkMassOverride`,
+    `LinkCenterOfMassOverride`, `LinkPrincipalMomentsOverride`, `LinkPrincipalAxesOverride`,
+    `GeomFrictionOverride`,
+    `GeomContactImpedanceOverride`, `GeomContactResponseOverride`, `GeomSizeOverride`,
+    `GeomPoseOverride`, `GeomActiveOverride`, and `GeomShapeOverride`. Construct the concrete
+    sources directly; this base only types the values accepted by `SceneModel.compile_write`.
 
     Selectable sources take one `selection` argument that accepts entity names and indices
     alike: `None` selects all eligible entities (see each source), a list of names selects by

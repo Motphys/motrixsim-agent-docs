@@ -192,10 +192,10 @@ Reset the scene data with the given model and optional DoF state.
                 independent of ``dof_pos``.
             forward_kinematic: Whether to run forward kinematics after applying
                 the DoF state. Defaults to ``False`` for compatibility with the legacy reset API.
-            reset_overrides: Whether to restore the Data-side override buffers
-                (inertias, physics materials, joint armatures, friction losses, and geom shape
-                overrides) to the Model defaults. Defaults to ``True``. Pass ``False`` to keep
-                per-instance randomized overrides across the reset.
+            reset_overrides: Whether to restore runtime parameter overrides
+                to Model defaults. This includes actuator parameters, inertias, joint parameters,
+                physics materials, gravity and geom overrides. Defaults to ``True``.
+                Pass ``False`` to keep per-instance randomized overrides across the reset.
 
         Raises:
             RuntimeError: If the provided model is different from the model that owns this data.

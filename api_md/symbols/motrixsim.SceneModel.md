@@ -19,6 +19,8 @@ The SceneModel object represents the entire simulation world.
 | `bodies` | `list[Body]` | List[Body]: The list of all bodies in the world. |
 | `body_names` | `list[Optional[str]]` | List[Optional[str]]: The list of all body names in the world. |
 | `cameras` | `CameraMgr` | The camera manager for accessing cameras by name. |
+| `deformable_render` | `Optional[DeformableRenderConfig]` | msd.DeformableRenderConfig: Read-only resolved deformable render configuration. |
+| `deformable_source` | `DeformableSceneSource` | Independent snapshot for downstream deformable builders. |
 | `floating_bases` | `list[FloatingBase]` | List[FloatingBase]: The list of all floating bases in the world. |
 | `geom_names` | `list[Optional[str]]` | List[Optional[str]]: The list of all geoms names in the world. |
 | `geoms` | `list[Geom]` | List[Geom]: The list of all geoms in the world. |
@@ -114,6 +116,32 @@ cameras: CameraMgr
 ```
 
 The camera manager for accessing cameras by name.
+
+### deformable_render
+
+```python
+deformable_render: Optional[DeformableRenderConfig]
+```
+
+msd.DeformableRenderConfig: Read-only resolved deformable render configuration.
+
+    Note:
+        The returned MSD object is an independent snapshot. It exposes resolved capacities,
+        surfaces, render meshes and material bindings, but no renderer draw slots.
+        None means the model has no deformable render surfaces.
+
+### deformable_source
+
+```python
+deformable_source: DeformableSceneSource
+```
+
+Independent snapshot for downstream deformable builders.
+
+    Note:
+        Each query copies authoring data. Changes to the snapshot or the input
+        World leave the built Model unchanged. Scenes can carry MPM settings with zero bodies.
+        Geometry semantics and runtime construction belong to the consumer.
 
 ### floating_bases
 
@@ -421,7 +449,7 @@ List[Site]: The list of all sites in the world.
 | `compile_query` | `(self, fields: Any) -> QueryPlan` | Compile a reusable model-bound physics data query plan. |
 | `compile_write` | `(self, fields: Any, *, reset: bool = False, reset_overrides: bool = True, forward_kinematic: bool = False) -> WritePlan` | Compile a reusable model-bound physics data write plan. |
 | `compute_init_dof_pos` | `(self) -> numpy.typing.NDArray[numpy.float32]` | Compute the initial DoF positions for the world. |
-| `forward_kinematic` | `(self, data: SceneData) -> None` | Perform forward kinematic calculations using the current model and data. |
+| `forward_kinematic` | `(self, data: SceneData, *, skip_collision: bool = False) -> None` | Perform forward kinematic calculations using the current model and data. |
 | `get_actuator` | `(self, arg: Any) -> Optional[Actuator]` | Get an actuator by name or index. |
 | `get_actuator_ctrls` | `(self, data: SceneData) -> numpy.typing.NDArray[numpy.float32]` | Alias to `SceneData.actuator_ctrls` |
 | `get_actuator_index` | `(self, name: str) -> Optional[int]` | Get actuator index by its name. |
@@ -446,14 +474,15 @@ List[Site]: The list of all sites in the world.
 | `get_link_rotation_mats` | `(self, data: SceneData, indices: Optional[Sequence[int]] = None, out: Optional[numpy.typing.NDArray[numpy.float32]] = None) -> numpy.typing.NDArray[numpy.float32]` | Get all link rotation matrices. |
 | `get_link_states` | `(self, data: SceneData, indices: Optional[Sequence[int]] = None, quat_order: str = 'xyzw', out_pos: Optional[numpy.typing.NDArray[numpy.float32]] = None, out_quat: Optional[numpy.typing.NDArray[numpy.float32]] = None, out_linvel: Optional[numpy.typing.NDArray[numpy.float32]] = None, out_angvel: Optional[numpy.typing.NDArray[numpy.float32]] = None) -> tuple[numpy.typing.NDArray[numpy.float32], numpy.typing.NDArray[numpy.float32], numpy.typing.NDArray[numpy.float32], numpy.typing.NDArray[numpy.float32]]` | Get the world states (pose and velocity) of links in a single call. |
 | `get_link_velocities` | `(self, data: SceneData, indices: Optional[Sequence[int]] = None, out: Optional[numpy.typing.NDArray[numpy.float32]] = None) -> numpy.typing.NDArray[numpy.float32]` | Get the world velocities (linear and angular) of all links. |
+| `get_mesh_asset` | `(self, name: str) -> MeshAssetView` | Return an independent snapshot of the named mesh asset with writable NumPy arrays. |
 | `get_sensor_value` | `(self, id: str, data: SceneData, out: Optional[numpy.typing.NDArray[numpy.float32]] = None) -> numpy.typing.NDArray[numpy.float32]` | Get the value of a specific sensor by its ID. |
 | `get_sensor_values` | `(self, names: Sequence[str], data: SceneData) -> numpy.typing.NDArray[numpy.float32]` | Get the values of multiple sensors by their names, concatenated into a single array. |
 | `get_site` | `(self, key: Any) -> Optional[Site]` | Get a site by name or index. |
 | `get_site_index` | `(self, name: str) -> Optional[int]` | Get site index by name. |
 | `raycast_closest` | `(self, data: SceneData, origin: numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32], direction: numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32], max_distance: float, *, out: Optional[tuple[numpy.typing.NDArray[numpy.float32], numpy.typing.NDArray[numpy.float32], numpy.typing.NDArray[numpy.int64]]] = None) -> tuple[numpy.typing.NDArray[numpy.float32], numpy.typing.NDArray[numpy.float32], numpy.typing.NDArray[numpy.int64]]` | Cast one ray per scene instance and return the nearest hits. |
 | `set_gravity_override` | `(self, data: SceneData, gravity: numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32]) -> None` | Override the gravity vector for the scene data. |
-| `step` | `(self, data: SceneData, result: Optional[numpy.typing.NDArray[numpy.int32]] = None) -> None` | Advance the simulation by one step using the current model and data. |
-| `step_n` | `(self, data: SceneData, n: int, result: Optional[numpy.typing.NDArray[numpy.int32]] = None) -> None` | Advance the simulation by `n` steps using the current model and data. |
+| `step` | `(self, data: SceneData, result: Optional[numpy.typing.NDArray[numpy.int32]] = None, *, post_kinematics: bool = False) -> None` | Advance the simulation by one step using the current model and data. |
+| `step_n` | `(self, data: SceneData, n: int, result: Optional[numpy.typing.NDArray[numpy.int32]] = None, *, post_kinematics: bool = False) -> None` | Advance the simulation by `n` steps using the current model and data. |
 
 ### compile_query
 
@@ -488,16 +517,16 @@ Compile a reusable model-bound physics data write plan.
                 writes are applied during execution.
             reset: Whether every execution of programs allocated from this plan
                 first restores each selected world to the model initial state before applying the
-                writes. The reset also clears per-instance state not covered by the plan, such as
-                actuator kp/damping, link mass/center-of-mass, and geom friction overrides; those
-                are only restored if the plan writes them again. The initial state is built
-                lazily per execution, so no allocation happens while reset is False. Defaults to
-                False.
-            reset_overrides: Whether the plan-level reset also restores the
-                Data-side override buffers (inertias, physics materials, joint armatures,
-                friction losses, geom shape overrides) to the Model defaults. Ignored when
-                ``reset`` is False. Defaults to True; pass False to keep per-instance
-                randomized overrides across executions.
+                writes. With ``reset_overrides=True``, the reset also clears runtime parameter
+                overrides not covered by the plan; those are only overridden again if the plan
+                writes them. Cached solver state and sensor outputs are retained.
+                The initial state is built lazily per execution, so no allocation happens while
+                reset is False. Defaults to False.
+            reset_overrides: Whether the plan-level reset restores runtime
+                parameter overrides to Model defaults. This includes actuator parameters,
+                inertias, joint parameters, physics materials, gravity and geom overrides.
+                Ignored when ``reset`` is False. Defaults to True; pass False to keep
+                per-instance randomized overrides across executions.
             forward_kinematic: Whether every execution of programs allocated from
                 this plan runs forward kinematics after applying the writes. Defaults to False.
 
@@ -530,24 +559,22 @@ Compute the initial DoF positions for the world.
 ### forward_kinematic
 
 ```python
-def forward_kinematic(self, data: SceneData) -> None
+def forward_kinematic(self, data: SceneData, *, skip_collision: bool = False) -> None
 ```
 
 Perform forward kinematic calculations using the current model and data.
 
+        Args:
+            data: Scene data, optionally batched or indexed.
+            skip_collision: When True, refresh only kinematics and dependent state
+                observations, without collision or raycast/touch sampling. Defaults to False.
+
         Note:
-            Updates kinematic outputs without advancing simulation time or changing DoF positions
-            and velocities. Measurements that require a physics step are not updated.
+            The default refreshes collision and samples using the current committed sensor clock.
+            Cameras capture invalid or due frames (every call when update_period is zero).
+            Rolling LiDAR may re-acquire its current window, but no clock, phase or scan-frame
+            boundary advances. With skip_collision=True, no raycast sampling runs.
 
-            Static LiDAR refreshes on every call. Raycast cameras capture only when no valid frame
-            exists after initialization or reset. Once an image exists, repeated calls keep that
-            image and do not bypass ``update_period``. Changing DoF positions directly does not
-            invalidate the cached image, so it may not match the current pose.
-
-            Rolling LiDAR is not measured by this method. After reset, ``get_lidar_status()``
-            reports ``ready=False`` until physics steps complete a full new scan according to
-            ``hz``. Cached pre-reset readings may remain available but are not valid observations
-            of the new episode. Without reset, an unfinished scan continues on subsequent steps.
             Indexed data updates only the selected environments.
 
         Raises:
@@ -920,7 +947,7 @@ Get all link rotation matrices.
 
         Returns:
             NDArray[float]: A numpy array with shape `(*data.shape, N, 3, 3)`. Each rotation
-        matrix is in column-major order.
+        matrix is the link's world rotation, laid out in row-major order.
 
 ### get_link_states
 
@@ -988,6 +1015,29 @@ Get the world velocities (linear and angular) of all links.
         Returns:
             NDArray[float]: A numpy array with shape `(*data.shape, N, 6)`. Each velocity is
             composed of `[vx, vy, vz, wx, wy, wz]`.
+
+### get_mesh_asset
+
+```python
+def get_mesh_asset(self, name: str) -> MeshAssetView
+```
+
+Return an independent snapshot of the named mesh asset with writable NumPy arrays.
+
+        Note:
+            The geometry includes the mesh asset's scale and other authored transforms.
+            UVs use the renderer's texture origin and can be passed to a deformable geometry frame
+            as C-contiguous float32. UVs, normals, and tangents are returned only when all parts
+            contain the corresponding attribute.
+
+        Args:
+            name: Authored mesh asset name.
+
+        Returns:
+            MeshAssetView: Combined mesh parts in geometry coordinates.
+
+        Raises:
+            KeyError: If the named mesh asset was not loaded.
 
 ### get_sensor_value
 
@@ -1115,7 +1165,7 @@ Override the gravity vector for the scene data.
 ### step
 
 ```python
-def step(self, data: SceneData, result: Optional[numpy.typing.NDArray[numpy.int32]] = None) -> None
+def step(self, data: SceneData, result: Optional[numpy.typing.NDArray[numpy.int32]] = None, *, post_kinematics: bool = False) -> None
 ```
 
 Advance the simulation by one step using the current model and data.
@@ -1124,10 +1174,15 @@ Advance the simulation by one step using the current model and data.
             data: Scene data.
             result: Optional writable C-contiguous output with shape
                 ``data.shape``; use a zero-dimensional array for a single environment.
+            post_kinematics: Refresh endpoint kinematics after each successful step.
+                Defaults to False. Does not repeat collision computation or sensor sampling.
 
         Note:
             Status codes are 0 for success, 1 for LargeVelocity, 2 for NonFinite,
             3 for NonPositiveDefinite, and 4 for SingularSystem.
+            By default, DoF state advances while link poses and velocities retain the
+            step-start values. With post_kinematics=True, successful instances refresh
+            link poses, velocities and pure kinematic observations at the integration endpoint.
             Healthy instances continue even if another fails. Failure does not roll back state;
             reset failed instances before reuse. The output is overwritten on every call.
             With result=None, numerical failure raises RuntimeError after healthy instances finish.
@@ -1142,7 +1197,7 @@ Advance the simulation by one step using the current model and data.
 ### step_n
 
 ```python
-def step_n(self, data: SceneData, n: int, result: Optional[numpy.typing.NDArray[numpy.int32]] = None) -> None
+def step_n(self, data: SceneData, n: int, result: Optional[numpy.typing.NDArray[numpy.int32]] = None, *, post_kinematics: bool = False) -> None
 ```
 
 Advance the simulation by `n` steps using the current model and data.
@@ -1152,6 +1207,8 @@ Advance the simulation by `n` steps using the current model and data.
             n: Number of steps to advance the simulation.
             result: Optional writable C-contiguous output with shape
                 ``data.shape``; use a zero-dimensional array for a single environment.
+            post_kinematics: Refresh endpoint kinematics after each successful step.
+                Defaults to False. Does not repeat collision computation or sensor sampling.
 
         Note:
             Status codes are 0 for success, 1 for LargeVelocity, 2 for NonFinite,
@@ -1160,6 +1217,9 @@ Advance the simulation by `n` steps using the current model and data.
             remaining substeps; healthy instances continue. Failure does not roll back state;
             reset failed instances before reuse. A zero-step call writes success without changing
             state. The output is overwritten on every call.
+            post_kinematics=False keeps each final substep's start-frame link outputs.
+            With post_kinematics=True, successful instances refresh endpoint kinematics
+            after each substep without advancing sensor sampling a second time.
             With result=None, numerical failure raises RuntimeError after healthy instances finish.
             With an output array, numerical failures only write status codes.
 

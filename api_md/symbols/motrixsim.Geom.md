@@ -26,6 +26,8 @@ The Geom object represents a geometry in the scene.
 | `body` | `Optional[Body]` | The body this geometry belongs to. None if it is a world geometry. |
 | `collision_affinity` | `int` | The collision affinity of the geom. |
 | `collision_group` | `int` | The collision group of the geom. |
+| `contact_impedance` | `numpy.typing.NDArray[numpy.float32]` | The compiled material contact impedance profile. |
+| `contact_response` | `numpy.typing.NDArray[numpy.float32]` | The compiled material contact response. |
 | `friction` | `numpy.typing.NDArray[numpy.float32]` | Get the friction value from the model. |
 | `gap` | `float` | The contact gap of the geom. |
 | `hfield` | `Optional[HField]` | The height field associated with this geom. |
@@ -80,6 +82,47 @@ The collision group of the geom.
         The collision group is used to filter which geometries can collide with each other.
         Two geoms will collide if `(geom1.collision_group & geom2.collision_affinity) != 0`
         or `(geom1.collision_affinity & geom2.collision_group) != 0`.
+
+### contact_impedance
+
+```python
+contact_impedance: numpy.typing.NDArray[numpy.float32]
+```
+
+The compiled material contact impedance profile.
+
+    Returns:
+        NDArray[float]: An independent array of shape (5,), ordered as
+            [d0, dmax, width, middle, power].
+
+    Raises:
+        ValueError: If the geom's contact model is not an impedance model.
+
+    Note:
+        Reads Model defaults without SceneData. Instance overrides and explicit contact
+        pair parameters do not affect this value; it is not raw XML solimp authoring data.
+
+### contact_response
+
+```python
+contact_response: numpy.typing.NDArray[numpy.float32]
+```
+
+The compiled material contact response.
+
+    Returns:
+        NDArray[float]: An independent array of shape (2,), ordered as [timeconst, dampratio].
+            Derived from spring coefficients k and d using 2/d and d/(2*sqrt(k)).
+            Unrepresentable positive-form responses return [2/d, -1], including infinity
+            for the time constant when d is zero.
+
+    Raises:
+        ValueError: If the geom's contact model is not an impedance model.
+
+    Note:
+        Reads Model defaults without SceneData and is unaffected by instance overrides.
+        This is not a lossless readback of XML solref. Explicit contact pairs have their
+        own parameters. Diagnostic sentinel values cannot be restored through the setter.
 
 ### friction
 
@@ -269,6 +312,8 @@ Whether this geom is visual-only and does not generate low-level colliders.
 |------|-----------|-------------|
 | `get_active_override` | `(self, data: SceneData) -> numpy.typing.NDArray[numpy.bool_]` | Get the effective active flag for each data instance. |
 | `get_angular_velocity` | `(self, data: SceneData) -> numpy.typing.NDArray[numpy.float32]` | Get the world angular velocity of the geom. |
+| `get_contact_impedance_override` | `(self, data: SceneData) -> numpy.typing.NDArray[numpy.float32]` | Get the effective contact impedance profile of the geom's contact model. |
+| `get_contact_response_override` | `(self, data: SceneData) -> numpy.typing.NDArray[numpy.float32]` | Get the effective contact response of the geom's contact model. |
 | `get_friction_override` | `(self, data: SceneData) -> numpy.typing.NDArray[numpy.float32]` | Get the friction override value from the scene data. |
 | `get_linear_velocity` | `(self, data: SceneData) -> numpy.typing.NDArray[numpy.float32]` | Get the world linear velocity of the geom. |
 | `get_local_aabb` | `(self, data: SceneData, out: Optional[numpy.typing.NDArray[numpy.float32]] = None) -> Optional[numpy.typing.NDArray[numpy.float32]]` | Get the source geometry AABB in geom-local coordinates. |
@@ -279,6 +324,8 @@ Whether this geom is visual-only and does not generate low-level colliders.
 | `get_shape_override` | `(self, data: SceneData) -> numpy.typing.NDArray[numpy.int64]` | Get the effective runtime collision shape selection. |
 | `get_world_aabb` | `(self, data: SceneData, out: Optional[numpy.typing.NDArray[numpy.float32]] = None) -> Optional[numpy.typing.NDArray[numpy.float32]]` | Get the source geometry AABB in world coordinates. |
 | `set_active_override` | `(self, data: SceneData, active: Any) -> None` | Activate or deactivate this geom for every data instance. |
+| `set_contact_impedance_override` | `(self, data: SceneData, impedance: numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32]) -> None` | Override the contact impedance profile of the geom's contact model. |
+| `set_contact_response_override` | `(self, data: SceneData, response: numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32]) -> None` | Override the contact spring through its response time. |
 | `set_friction_override` | `(self, data: SceneData, friction: numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32]) -> None` | Override the friction value of the geom. |
 | `set_pose_override` | `(self, data: SceneData, pos: numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32], quat: numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32]) -> None` | Replace the local pose of this geom for every data instance. |
 | `set_shape_override` | `(self, data: SceneData, shape: numpy.typing.NDArray[numpy.int64] \| Sequence[numpy.int64], size: Optional[numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32]] = None, variant: Optional[numpy.typing.NDArray[numpy.int64] \| Sequence[numpy.int64]] = None) -> None` | Override the runtime collision geometry selection for every data instance. |
@@ -313,6 +360,58 @@ Get the world angular velocity of the geom.
         Returns:
             NDArray[float]: Shape: ``(*data.shape, 3)``. The last axis is the angular velocity with
                 `[wx, wy, wz]` format.
+
+### get_contact_impedance_override
+
+```python
+def get_contact_impedance_override(self, data: SceneData) -> numpy.typing.NDArray[numpy.float32]
+```
+
+Get the effective contact impedance profile of the geom's contact model.
+
+        Args:
+            data: The scene data to query.
+
+        Returns:
+            NDArray[float]: The effective impedance values `[d0, dmax, width, middle, power]`.
+                shape = `(*data.shape, 5)`, mirroring the normalized `Impedance` field.
+
+        Raises:
+            ValueError: If the geom's contact model is not an impedance model.
+
+        Note:
+            Geoms sharing a physics material slot share the effective values within each
+            instance; the last write wins. Explicit contact pairs use their own contact model
+            and are unaffected.
+
+### get_contact_response_override
+
+```python
+def get_contact_response_override(self, data: SceneData) -> numpy.typing.NDArray[numpy.float32]
+```
+
+Get the effective contact response of the geom's contact model.
+
+        Args:
+            data: The scene data to query.
+
+        Returns:
+            NDArray[float]: The effective response values `[timeconst, dampratio]`.
+                shape = `(*data.shape, 2)`. The stored form is the spring `[k, d]`, so the
+                response is derived via `timeconst = 2 / d` and
+                `dampratio = d / (2 * sqrt(k))`. If the spring cannot be represented by
+                finite, strictly positive response values, returns the diagnostic sentinel
+                ``[2 / d, -1]``; an undamped spring (`d == 0`) returns ``[float('inf'), -1]``.
+                This sentinel cannot be restored through the response setter; direct-form
+                spring parameters must be authored when compiling the model.
+
+        Raises:
+            ValueError: If the geom's contact model is not an impedance model.
+
+        Note:
+            Geoms sharing a physics material slot share the effective values within each
+            instance; the last write wins. Explicit contact pairs use their own contact model
+            and are unaffected.
 
 ### get_friction_override
 
@@ -501,6 +600,61 @@ Activate or deactivate this geom for every data instance.
 
         Note:
             Raises ValueError when an array batch dimension does not match ``data``.
+
+### set_contact_impedance_override
+
+```python
+def set_contact_impedance_override(self, data: SceneData, impedance: numpy.typing.NDArray[numpy.float32] | Sequence[numpy.float32]) -> None
+```
+
+Override the contact impedance profile of the geom's contact model.
+
+        Args:
+            data: The scene data to modify.
+            impedance: The new impedance values
+                `[d0, dmax, width, middle, power]`. shape = `(5,)` to broadcast to all
+                batches, or `(*data.shape, 5)` for per-batch values.
+
+        Note:
+            All components must be finite, with `d0` in ``[0, 1]``, `dmax` in ``(0, 1]``,
+            `width > 0`, `middle` in ``(0, 1)``, and `power >= 1`. Invalid rows or rows for
+            non-impedance contact models are ignored, keeping the previous effective values.
+            The spring coefficients are unchanged. Geoms sharing a physics material slot
+            share the override within each instance; the last write wins. Explicit contact
+            pairs use their own contact model and are unaffected.
+            Per-batch input must match the current data view's world count, including slices.
+            Shape mismatches raise ValueError before any state write; shape ``(5,)`` still
+            broadcasts to all selected instances.
+
+### set_contact_response_override
+
+```python
+def set_contact_response_override(self, data: SceneData, response: numpy.typing.NDArray[numpy.float32] | Sequence[numpy.float32]) -> None
+```
+
+Override the contact spring through its response time.
+
+        Args:
+            data: The scene data to modify.
+            response: The new response values `[timeconst, dampratio]` with
+                both components finite and positive. shape = `(2,)` to broadcast to all
+                batches, or `(*data.shape, 2)` for per-batch values.
+
+        Note:
+            The value is converted with the same mapping as the MJCF compiler
+            (`w = 1 / (timeconst * dampratio)`, `k = w^2`, `d = 2 * w * dampratio`) and
+            written to the spring slot, keeping the impedance profile unchanged. Unlike
+            `MuJoCo`, the time constant is not clamped to the step size. Rows are ignored
+            when a component is non-positive, NaN, or infinite, when conversion overflows or
+            underflows (frequency, stiffness, and damping must remain finite and strictly
+            positive), or when the geom's contact model is not an impedance model. Rejected
+            rows keep their previous effective values. Callers are responsible for stable
+            time constants. Geoms sharing a physics material slot share the override within
+            each instance; the last write wins. Explicit contact pairs use their own contact
+            model and are unaffected.
+            Per-batch input must match the current data view's world count, including slices.
+            Shape mismatches raise ValueError before any state write; shape ``(2,)`` still
+            broadcasts to all selected instances.
 
 ### set_friction_override
 

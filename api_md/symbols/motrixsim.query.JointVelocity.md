@@ -4,35 +4,40 @@ Module: [`motrixsim.query`](../modules/motrixsim.query.md)
 
 A query source for velocities of selected single-DoF joints.
 
+    Every explicit target must have one position and one velocity DoF.
+
 ## Properties
 
 | Name | Type | Description |
 |------|------|-------------|
-| `selection` | `list[Any]` | list[str] \| list[int]: Selected joints given by names or indices. |
+| `selection` | `Optional[list[Any]]` | list[str] \| list[int] \| None: Selected joints given by names or indices. |
 
 ### selection
 
 ```python
-selection: list[Any]
+selection: Optional[list[Any]]
 ```
 
-list[str] | list[int]: Selected joints given by names or indices.
+list[str] | list[int] | None: Selected joints given by names or indices.
+    None selects eligible joints in model order.
 
 ## Methods
 
 | Name | Signature | Description |
 |------|-----------|-------------|
-| `__new__` | `(cls, selection: Any) -> JointVelocity` | Create a query source for velocities of selected single-DoF joints. |
+| `__new__` | `(cls, selection: Optional[Any] = None) -> JointVelocity` | Create a joint query source. See the class documentation for target eligibility. |
 
 ### __new__
 
 ```python
-def __new__(cls, selection: Any) -> JointVelocity
+def __new__(cls, selection: Optional[Any] = None) -> JointVelocity
 ```
 
-Create a query source for velocities of selected single-DoF joints.
+Create a joint query source. See the class documentation for target eligibility.
 
         Args:
-            selection: Joints given by names or indices.
-                The given order is preserved and duplicates are allowed; names and indices must not
-                be mixed. Every selected joint must have exactly one position and velocity DoF.
+            selection: Target joints.
+                Omitted or None selects eligible joints in model order.
+                Explicit selections preserve order and allow duplicates.
+                Every explicit target must be eligible; names and indices must not be mixed.
+                An empty list or no eligible joints yields an empty field.

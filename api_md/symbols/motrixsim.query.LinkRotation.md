@@ -4,11 +4,14 @@ Module: [`motrixsim.query`](../modules/motrixsim.query.md)
 
 A query source for the world rotations of selected links.
 
+    Rotations are quaternions in [qx, qy, qz, qw] order in world coordinates.
+    `None` selects all links in model order.
+
 ## Properties
 
 | Name | Type | Description |
 |------|------|-------------|
-| `selection` | `Optional[list[Any]]` | list[str] \| list[int] \| None: Selected links given by names or indices, or `None` for |
+| `selection` | `Optional[list[Any]]` | list[str] \| list[int] \| None: Selected links given by names or indices. |
 
 ### selection
 
@@ -16,14 +19,14 @@ A query source for the world rotations of selected links.
 selection: Optional[list[Any]]
 ```
 
-list[str] | list[int] | None: Selected links given by names or indices, or `None` for
-    all links in model order.
+list[str] | list[int] | None: Selected links given by names or indices.
+    None selects the default links of the source in model order; see the class documentation.
 
 ## Methods
 
 | Name | Signature | Description |
 |------|-----------|-------------|
-| `__new__` | `(cls, selection: Optional[Any] = None) -> LinkRotation` | Create a query source for rotations of links selected by names or indices as quaternions. |
+| `__new__` | `(cls, selection: Optional[Any] = None) -> LinkRotation` | Create a link query source. See the class documentation for the queried quantity and its default links. |
 
 ### __new__
 
@@ -31,9 +34,10 @@ list[str] | list[int] | None: Selected links given by names or indices, or `None
 def __new__(cls, selection: Optional[Any] = None) -> LinkRotation
 ```
 
-Create a query source for rotations of links selected by names or indices as quaternions.
+Create a link query source. See the class documentation for the queried quantity and its default links.
 
         Args:
-            selection: Links given by names or
-                indices, or `None` for all links in model order. The given order is preserved
-                and duplicates are allowed; names and indices must not be mixed.
+            selection: Target links.
+                Omitted or None selects the default links of the source in model order, as the class documents.
+                Explicit selections preserve order and allow duplicates.
+                Names and indices must not be mixed. An empty list selects no links.

@@ -17,6 +17,7 @@ A plan-bound query program that owns reusable output storage and executes the qu
 |------|------|-------------|
 | `buffer` | `numpy.typing.NDArray[numpy.float32]` | numpy.ndarray: Contiguous query output buffer; identical query sources share one region. |
 | `fields` | `list[QueryField]` | Read-only field metadata. |
+| `max_workers` | `Optional[int]` | int \| None: Requested outer job budget, or None for automatic shared-pool splitting. |
 | `shape` | `tuple` | tuple[int, ...]: SceneData batch shape used to allocate this program. |
 
 ### buffer
@@ -34,6 +35,14 @@ fields: list[QueryField]
 ```
 
 Read-only field metadata.
+
+### max_workers
+
+```python
+max_workers: Optional[int]
+```
+
+int | None: Requested outer job budget, or None for automatic shared-pool splitting.
 
 ### shape
 

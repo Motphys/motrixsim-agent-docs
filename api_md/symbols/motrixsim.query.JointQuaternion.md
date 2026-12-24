@@ -4,39 +4,43 @@ Module: [`motrixsim.query`](../modules/motrixsim.query.md)
 
 A query source for the local orientation quaternions of selected ball joints.
 
+    Every explicit target must be a ball joint.
+
+    Note:
+        Quaternions use [qx, qy, qz, qw] in the joint-local frame.
+
 ## Properties
 
 | Name | Type | Description |
 |------|------|-------------|
-| `selection` | `list[Any]` | list[str] \| list[int]: Selected joints given by names or indices. |
+| `selection` | `Optional[list[Any]]` | list[str] \| list[int] \| None: Selected joints given by names or indices. |
 
 ### selection
 
 ```python
-selection: list[Any]
+selection: Optional[list[Any]]
 ```
 
-list[str] | list[int]: Selected joints given by names or indices.
+list[str] | list[int] | None: Selected joints given by names or indices.
+    None selects eligible joints in model order.
 
 ## Methods
 
 | Name | Signature | Description |
 |------|-----------|-------------|
-| `__new__` | `(cls, selection: Any) -> JointQuaternion` | Create a query source for local orientation quaternions of selected ball joints. |
+| `__new__` | `(cls, selection: Optional[Any] = None) -> JointQuaternion` | Create a joint query source. See the class documentation for target eligibility. |
 
 ### __new__
 
 ```python
-def __new__(cls, selection: Any) -> JointQuaternion
+def __new__(cls, selection: Optional[Any] = None) -> JointQuaternion
 ```
 
-Create a query source for local orientation quaternions of selected ball joints.
+Create a joint query source. See the class documentation for target eligibility.
 
         Args:
-            selection: Joints given by names or indices.
-                The given order is preserved and duplicates are allowed; names and indices must not
-                be mixed. Every selected joint must be a ball joint.
-
-        Note:
-            Quaternions are reported in ``[qx, qy, qz, qw]`` order in the joint-local
-            reference frame.
+            selection: Target joints.
+                Omitted or None selects eligible joints in model order.
+                Explicit selections preserve order and allow duplicates.
+                Every explicit target must be eligible; names and indices must not be mixed.
+                An empty list or no eligible joints yields an empty field.

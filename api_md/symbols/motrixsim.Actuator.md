@@ -106,7 +106,9 @@ The type of the actuator.
 | Name | Signature | Description |
 |------|-----------|-------------|
 | `get_ctrl` | `(self, data: SceneData) -> numpy.typing.NDArray[numpy.float32]` | Get the control value of the actuator. |
+| `get_force_range_override` | `(self, data: SceneData) -> numpy.typing.NDArray[numpy.float32]` | Get the current effective output force or torque bounds. |
 | `set_ctrl` | `(self, data: SceneData, ctrl: numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32]) -> None` | Set the control value of the actuator. |
+| `set_force_range_override` | `(self, data: SceneData, values: numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32]) -> None` | Override the output force or torque bounds for each instance. |
 
 ### get_ctrl
 
@@ -121,6 +123,25 @@ Get the control value of the actuator.
         Returns:
             NDArray[float]: The current control value of the actuator. Shape: ``(*data.shape, )``
 
+### get_force_range_override
+
+```python
+def get_force_range_override(self, data: SceneData) -> numpy.typing.NDArray[numpy.float32]
+```
+
+Get the current effective output force or torque bounds.
+
+        Args:
+            data: The scene data to query.
+
+        Returns:
+            NDArray[float]: Inclusive ``[lower, upper]`` pairs, shape ``(*data.shape, 2)``.
+
+        Note:
+            Falls back to model bounds when no override is present. Unlimited output is returned
+            as ``[-inf, inf]``. Data from another model or an empty low-level mapping raises
+        ValueError.
+
 ### set_ctrl
 
 ```python
@@ -134,3 +155,23 @@ Set the control value of the actuator.
             ctrl: The control value to set.
                 - Shape (): Single value applied to all batches
                 - Shape: ``(*data.shape,)``: Per-batch values
+
+### set_force_range_override
+
+```python
+def set_force_range_override(self, data: SceneData, values: numpy.typing.NDArray[numpy.float32] | Sequence[numpy.float32]) -> None
+```
+
+Override the output force or torque bounds for each instance.
+
+        Args:
+            data: The scene data to modify.
+            values: Inclusive bounds ``[lower, upper]``.
+                Shape ``(2,)`` broadcasts; ``(*data.shape, 2)`` sets per-instance bounds.
+
+        Note:
+            Bounds may be set even when the model's force_range is None, for any actuator type.
+            Data from another model, an empty low-level mapping, or a mismatched array shape
+            raises ValueError before writing.
+            Non-finite or reversed bounds are ignored per instance, preserving the entire old pair.
+            Equal bounds are valid. The model's force_range property is not modified.

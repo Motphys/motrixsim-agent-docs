@@ -5,10 +5,9 @@
 - [`CameraViewport`](../symbols/motrixsim.render.CameraViewport.md)
 - [`CaptureTask`](../symbols/motrixsim.render.CaptureTask.md)
 - [`Color`](../symbols/motrixsim.render.Color.md) - A color in RGBA format, where each component is a float in the range [0.0, 1.0].
-- [`DeformableGeometryDraw`](../symbols/motrixsim.render.DeformableGeometryDraw.md) - One fixed draw item's slice of the shared scene index buffer.
 - [`DeformableGeometryFrame`](../symbols/motrixsim.render.DeformableGeometryFrame.md) - One frame of deformable geometry.
-- [`DeformableGeometryLayout`](../symbols/motrixsim.render.DeformableGeometryLayout.md) - Launch-time capacities for the scene's deformable geometry.
-- [`Image`](../symbols/motrixsim.render.Image.md)
+- [`DeformableGeometryGroup`](../symbols/motrixsim.render.DeformableGeometryGroup.md) - One semantic surface/region slice of the shared scene index buffer.
+- [`Image`](../symbols/motrixsim.render.Image.md) - Pixel data: either CPU pixels or a GPU view.
 - [`ImageWidget`](../symbols/motrixsim.render.ImageWidget.md)
 - [`Input`](../symbols/motrixsim.render.Input.md) - The Input object represents the input events of the render app.
 - [`InvalidArgumentError`](../symbols/motrixsim.render.InvalidArgumentError.md)
@@ -24,3 +23,5 @@
 - [`RenderSettings`](../symbols/motrixsim.render.RenderSettings.md) - The global render settings for render app.
 - [`RenderWidgets`](../symbols/motrixsim.render.RenderWidgets.md) - Widgets module for creating UI widgets in the render window.
 - [`SystemCamera`](../symbols/motrixsim.render.SystemCamera.md)
+- [`Tensor`](../symbols/motrixsim.render.Tensor.md) - This struct records metadata for a GPU buffer. By convention, it is referred to as a `tensor`.
+- [`Texture`](../symbols/motrixsim.render.Texture.md) - A GPU texture inside one ``RenderApp``.

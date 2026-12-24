@@ -6,10 +6,10 @@ A fixed-width physics data source used to compile a query plan.
 
     This is the common base of all concrete query sources: `DofPosition`, `DofVelocity`,
     `BodyDofPosition`, `BodyDofVelocity`, `ActuatorControls`, `LinkPosition`, `LinkRotation`,
-    `LinkLinearVelocity`, `LinkAngularVelocity`, `SensorValues`, `LinkNetContactForces`,
-    `GeomPosition`, `GeomRotation`, `GeomLinearVelocity`, and `GeomAngularVelocity`. Construct
-    the concrete sources directly; this base only types the values accepted by
-    `SceneModel.compile_query`.
+    `LinkRotationMatrix`, `LinkLinearVelocity`, `LinkAngularVelocity`, `SensorValues`,
+    `LinkNetContactForces`, `GeomPosition`, `GeomRotation`, `GeomLinearVelocity`, and
+    `GeomAngularVelocity`. Construct the concrete sources directly; this base only types the values
+    accepted by `SceneModel.compile_query`.
 
     Selectable sources take one `selection` argument that accepts entity names and indices
     alike: `None` selects all entities in model order, a list of names selects by name, and a

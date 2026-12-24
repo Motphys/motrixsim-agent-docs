@@ -4,11 +4,14 @@ Module: [`motrixsim.query`](../modules/motrixsim.query.md)
 
 A query source for the effective local positions of selected geoms.
 
+    Positions are relative to the parent link. Uses the pose override when present,
+    otherwise the authored position.
+
 ## Properties
 
 | Name | Type | Description |
 |------|------|-------------|
-| `selection` | `Optional[list[Any]]` | list[str] \| list[int] \| None: Selected geoms given by names or indices, or `None` for |
+| `selection` | `Optional[list[Any]]` | list[str] \| list[int] \| None: Selected geoms given by names or indices. |
 
 ### selection
 
@@ -16,14 +19,14 @@ A query source for the effective local positions of selected geoms.
 selection: Optional[list[Any]]
 ```
 
-list[str] | list[int] | None: Selected geoms given by names or indices, or `None` for
-    all geoms in model order.
+list[str] | list[int] | None: Selected geoms given by names or indices.
+    None selects all geoms in model order.
 
 ## Methods
 
 | Name | Signature | Description |
 |------|-----------|-------------|
-| `__new__` | `(cls, selection: Optional[Any] = None) -> GeomPosOverride` | Create a query source for effective local positions of geoms selected by names or |
+| `__new__` | `(cls, selection: Optional[Any] = None) -> GeomPosOverride` | Create a geom query source. See the class documentation for the queried quantity. |
 
 ### __new__
 
@@ -31,10 +34,10 @@ list[str] | list[int] | None: Selected geoms given by names or indices, or `None
 def __new__(cls, selection: Optional[Any] = None) -> GeomPosOverride
 ```
 
-Create a query source for effective local positions of geoms selected by names or
-        indices. Reports the pose override when present, otherwise the authored position.
+Create a geom query source. See the class documentation for the queried quantity.
 
         Args:
-            selection: Geoms given by names or
-                indices, or `None` for all geoms in model order. The given order is preserved
-                and duplicates are allowed; names and indices must not be mixed.
+            selection: Target geoms.
+                Omitted or None selects all geoms in model order.
+                Explicit selections preserve order and allow duplicates.
+                Names and indices must not be mixed. An empty list selects no geoms.

@@ -17,6 +17,7 @@ The Link object represents a kinematic link in the scene.
 | `children` | `list[Link]` | The direct child links of this link. |
 | `geoms` | `list[Geom]` | The geometries directly attached to this link. |
 | `index` | `int` | The index of the link in the `motrixsim.SceneModel.links`. |
+| `inertia` | `numpy.typing.NDArray[numpy.float32]` | The compiled inertia tensor about the default COM in the link local frame. |
 | `joint_indices` | `list[int]` | The joint indices of this link in the `motrixsim.SceneModel.joints`. |
 | `local_pose` | `numpy.typing.NDArray[numpy.float32]` | The initial local pose of the link relative to its parent link or world. |
 | `mass` | `float` | Get the mass of the link in the model. |
@@ -76,6 +77,22 @@ index: int
 ```
 
 The index of the link in the `motrixsim.SceneModel.links`.
+
+### inertia
+
+```python
+inertia: numpy.typing.NDArray[numpy.float32]
+```
+
+The compiled inertia tensor about the default COM in the link local frame.
+
+    Returns:
+        NDArray[float]: An independent array of shape (6,), ordered as
+            [Ixx, Iyy, Izz, Ixy, Ixz, Iyz]. Values are actual, not mass-normalized,
+            inertia components in mass times length squared.
+
+    Note:
+        Reads Model defaults without SceneData and is unaffected by instance overrides.
 
 ### joint_indices
 
@@ -170,9 +187,10 @@ The parent link of this link.
 | `get_rotation_mat` | `(self, data: SceneData) -> numpy.typing.NDArray[numpy.float32]` | Get the world rotation matrix of the link. |
 | `joints` | `(self) -> list[Joint]` | The joints associated with this link. |
 | `set_center_of_mass_override` | `(self, data: SceneData, center_of_mass: numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32]) -> None` | Override the center of mass of the link. |
+| `set_external_wrench` | `(self, data: SceneData, wrench: numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32]) -> None` | Overwrite the persistent world-frame wrench about this link's effective center of mass. |
 | `set_inertia_override` | `(self, data: SceneData, inertia: numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32]) -> None` | Override the inertia tensor about the center of mass in the link local frame. |
 | `set_mass_override` | `(self, data: SceneData, mass: numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32]) -> None` | Override the mass of the link. |
-| `set_principal_inertia_override` | `(self, data: SceneData, principal_moments: numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32], principal_axes: numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32]) -> None` | Override the rotational inertia tensor about the center of mass in the link local frame |
+| `set_principal_inertia_override` | `(self, data: SceneData, principal_moments: Optional[numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32]] = None, principal_axes: Optional[numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32]] = None) -> None` | Override the principal moments and/or the principal axes of this link about the center of |
 
 ### add_external_force
 
@@ -194,6 +212,8 @@ Add an external force to the link.
             The force is applied at the specified point in link coordinates.
             If point is None, force is applied at the link's center of mass.
             Forces applied to mocap-type links will be ignored.
+            This input is additive and cleared at the end of the next physics step, including
+            the first substep of step_n. It sums with the independent persistent wrench input.
 
 ### add_external_torque
 
@@ -211,6 +231,8 @@ Add an external torque to the link.
 
         Note:
             Torques applied to mocap-type links will be ignored.
+            This input is additive and cleared at the end of the next physics step, including
+            the first substep of step_n. It sums with the independent persistent wrench input.
 
 ### get_angular_velocity
 
@@ -384,6 +406,31 @@ Override the center of mass of the link.
             If the center_of_mass components are not finite (NaN or infinity), or the link is
             mocap type, or the link is fixed to world, the override will be ignored.
 
+        Raises:
+            ValueError: If the data belongs to a different model.
+
+### set_external_wrench
+
+```python
+def set_external_wrench(self, data: SceneData, wrench: numpy.typing.NDArray[numpy.float32] | Sequence[numpy.float32]) -> None
+```
+
+Overwrite the persistent world-frame wrench about this link's effective center of mass.
+
+        Args:
+            data: Instance data to modify.
+            wrench: Components ``[Fx, Fy, Fz, Tx, Ty, Tz]`` in N and N·m,
+                with shape ``(*data.shape, 6)``. These are forces/torques, not impulses.
+
+        Raises:
+            ValueError: If the link is mocap or fixed to the world.
+
+        Note:
+            The input persists across step and step_n until overwritten, explicitly zeroed,
+            or the instance is reset, independently of reset_overrides. Non-finite values
+            preserve that instance's previous wrench. Temporary add inputs sum with this input
+            for one step. No state reset or forward kinematics is performed by this setter.
+
 ### set_inertia_override
 
 ```python
@@ -391,6 +438,10 @@ def set_inertia_override(self, data: SceneData, inertia: numpy.typing.NDArray[nu
 ```
 
 Override the inertia tensor about the center of mass in the link local frame.
+
+        Deprecated alias kept for source compatibility: use
+        `set_principal_inertia_override` instead. It will be removed in the next major
+        version.
 
         Args:
             data: The scene data to modify.
@@ -400,9 +451,16 @@ Override the inertia tensor about the center of mass in the link local frame.
                 - Shape: ``(*data.shape, 6)``: Per-batch tensors
 
         Note:
-            Invalid tensors are ignored per batch instance. A valid tensor must be finite, have
-            positive principal moments, and satisfy the rigid-body principal-moment triangle
-            inequalities.
+            Each instance's tensor is decomposed once into principal moments and axes and written
+            through the principal path. Invalid tensors (non-finite, non-positive principal
+            moments or violations of the rigid-body triangle inequalities) are ignored per batch
+            instance. A tensor alone cannot recover the original principal axes when principal
+            moments repeat: the stored moments and axes
+        (`motrixsim.query.LinkPrincipalMomentsOverride`     / `LinkPrincipalAxesOverride`) only
+        reconstruct the tensor in that case.
+
+        Raises:
+            ValueError: If the data belongs to a different model or a shape does not match the data.
 
 ### set_mass_override
 
@@ -422,33 +480,47 @@ Override the mass of the link.
             If the mass is non-positive or the link is mocap type, or the link is fixed to world,
             the override will be ignored.
 
+        Raises:
+            ValueError: If the data belongs to a different model.
+
 ### set_principal_inertia_override
 
 ```python
-def set_principal_inertia_override(self, data: SceneData, principal_moments: numpy.typing.NDArray[numpy.float32] | Sequence[numpy.float32], principal_axes: numpy.typing.NDArray[numpy.float32] | Sequence[numpy.float32]) -> None
+def set_principal_inertia_override(self, data: SceneData, principal_moments: Optional[numpy.typing.NDArray[numpy.float32] | Sequence[numpy.float32]] = None, principal_axes: Optional[numpy.typing.NDArray[numpy.float32] | Sequence[numpy.float32]] = None) -> None
 ```
 
-Override the rotational inertia tensor about the center of mass in the link local frame
-        from principal moments and principal axes.
+Override the principal moments and/or the principal axes of this link about the center of
+        mass in the link local frame.
 
-        This is a write convenience over `set_inertia_override`: both inputs are applied
-        atomically in a single call and synthesized into the full inertia tensor
-        ``I = R @ diag(principal_moments) @ R.T`` before reusing the canonical full-inertia
-        override storage.
+        The stored parameters satisfy ``I = R @ diag(principal_moments) @ R.T`` with ``R`` the
+        rotation of ``principal_axes``; the six-component tensor read by
+        `get_inertia_override` is synthesized from them and is read-only at runtime.
 
         Args:
             data: The scene data to modify.
-            principal_moments: The three principal moments of inertia.
+            principal_moments: The three actual, non-mass-normalized
+                principal moments ``[I1, I2, I3]`` in mass times length squared, in the order
+                that matches the columns of the principal axes rotation. Stored in the given
+                order.
                 - Shape (3,): Single moments applied to all batches
                 - Shape: ``(*data.shape, 3)``: Per-batch moments
+                - Omitted or None: every instance keeps its current principal moments
             principal_axes: The ``[x, y, z, w]`` quaternion rotating
-                principal-frame vectors into the link local frame. Normalized internally.
+                principal-frame vectors into the link local frame. Normalized internally and
+                stored with its sign.
                 - Shape (4,): Single orientation applied to all batches
                 - Shape: ``(*data.shape, 4)``: Per-batch orientations
+                - Omitted or None: every instance keeps its current principal axes
 
         Note:
-            Both arguments are broadcast independently, so mixed broadcast / per-batch inputs
-            are allowed. Invalid values are ignored per batch instance: a valid input requires
-            finite, strictly positive principal moments satisfying the rigid-body triangle
-            inequalities, and a finite, normalizable quaternion. When either argument is
-            invalid for an instance, neither is applied to that instance.
+            Each argument is broadcast independently, so mixed broadcast / per-batch inputs are
+            allowed. With one argument omitted only the other is written, and the omitted
+            parameter keeps the instance's current effective value (not the model default). With
+            both given they are applied atomically per instance: a valid input requires finite,
+            strictly positive principal moments satisfying the rigid-body triangle inequalities,
+            and a finite, normalizable quaternion; when either is invalid for an instance,
+            neither is applied to that instance. Mass and center of mass are never changed.
+
+        Raises:
+            ValueError: If the data belongs to a different model, both arguments are omitted,
+                or a shape does not match the data.

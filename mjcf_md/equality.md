@@ -38,9 +38,9 @@ Note
 |------|------|----------|---------|-------------|
 | `name` | `string` | no | — | Name of the equality constraint. |
 | `class` | `string` | no | — | Defaults class for setting unspecified attributes. |
-| `active` | `bool` | yes | `true` | If this attribute is set to \"true\", the constraint is active and the constraint  solver will try to enforce it. This value is used to initialize the runtime constraint activation state, which is user-settable at  runtime. |
+| `active` | `bool` | no | `true` | If this attribute is set to \"true\", the constraint is active and the constraint  solver will try to enforce it. This value is used to initialize the runtime constraint activation state, which is user-settable at  runtime. |
 | `solref` | `real(n)` | no | — | Solver reference parameters for equality constraints.  → See [solver parameters](#solver-attrs-solref). |
-| `solimp` | `real(5)` | yes | `"0.9 0.95 0.001 0.5 2.0"` | Solver impedance parameters for equality constraints.  → See [solver parameters](#solver-attrs-solimp). |
+| `solimp` | `real(5)` | no | `"0.9 0.95 0.001 0.5 2.0"` | Solver impedance parameters for equality constraints.  → See [solver parameters](#solver-attrs-solimp). |
 | `body1` | `string` | no | — | Name of the first body participating in the constraint. Either this attribute and  anchor must be specified, or site1 and site2 must be specified. |
 | `body2` | `string` | no | — | Name of the second body participating in the constraint. If this attribute is omitted,  the second body is the world body. |
 | `anchor` | `real(3)` | no | — | Coordinates of the 3D anchor point where the two bodies are connected, in the local  coordinate frame of body1. The constraint is assumed to be satisfied in the  configuration at which the model is defined, which lets the compiler  compute the associated anchor point for body2. |
@@ -74,9 +74,9 @@ Note
 |------|------|----------|---------|-------------|
 | `name` | `string` | no | — | Name of the equality constraint. |
 | `class` | `string` | no | — | Defaults class for setting unspecified attributes. |
-| `active` | `bool` | yes | `true` | If this attribute is set to \"true\", the constraint is active and the constraint  solver will try to enforce it. This value is used to initialize the runtime constraint activation state, which is user-settable at  runtime. |
+| `active` | `bool` | no | `true` | If this attribute is set to \"true\", the constraint is active and the constraint  solver will try to enforce it. This value is used to initialize the runtime constraint activation state, which is user-settable at  runtime. |
 | `solref` | `real(n)` | no | — | Solver reference parameters for equality constraints.  → See [solver parameters](#solver-attrs-solref). |
-| `solimp` | `real(5)` | yes | `"0.9 0.95 0.001 0.5 2.0"` | Solver impedance parameters for equality constraints.  → See [solver parameters](#solver-attrs-solimp). |
+| `solimp` | `real(5)` | no | `"0.9 0.95 0.001 0.5 2.0"` | Solver impedance parameters for equality constraints.  → See [solver parameters](#solver-attrs-solimp). |
 | `joint1` | `string` | yes | `""""` | Name of the first joint. |
 | `joint2` | `string` | no | — | Name of the second joint. If this attribute is omitted, the first joint is fixed to a  constant. |
 | `polycoef` | `real(n)` | no | — | Coefficients a0 through a4 of the quartic polynomial relating the positions of joint1  and joint2. If the joint values of joint1 and joint2 are respectively y and x, and  their reference positions are y0 and x0, the constraint is:  y - y0 = a0 + a1*(x - x0) + a2*(x - x0)^2 + a3*(x - x0)^3 + a4*(x - x0)^4. |
@@ -115,14 +115,14 @@ Note
 |------|------|----------|---------|-------------|
 | `name` | `string` | no | — | Name of the equality constraint. |
 | `class` | `string` | no | — | Defaults class for setting unspecified attributes. |
-| `active` | `bool` | yes | `true` | If this attribute is set to \"true\", the constraint is active and the constraint  solver will try to enforce it. This value is used to initialize the runtime constraint activation state, which is user-settable at  runtime. |
+| `active` | `bool` | no | `true` | If this attribute is set to \"true\", the constraint is active and the constraint  solver will try to enforce it. This value is used to initialize the runtime constraint activation state, which is user-settable at  runtime. |
 | `solref` | `real(n)` | no | — | Solver reference parameters for equality constraints.  → See [solver parameters](#solver-attrs-solref). |
-| `solimp` | `real(5)` | yes | `"0.9 0.95 0.001 0.5 2.0"` | Solver impedance parameters for equality constraints.  → See [solver parameters](#solver-attrs-solimp). |
+| `solimp` | `real(5)` | no | `"0.9 0.95 0.001 0.5 2.0"` | Solver impedance parameters for equality constraints.  → See [solver parameters](#solver-attrs-solimp). |
 | `body1` | `string` | no | — | Name of the first body participating in the constraint. Either this attribute must be  specified or site1 and site2 must be specified. |
 | `body2` | `string` | no | — | Name of the second body. If this attribute is omitted, the second body is the world  body. Welding a body to the world and changing the corresponding component of  the runtime constraint activation state can be used to fix the body temporarily. |
-| `anchor` | `real(3)` | yes | `"0.0 0.0 0.0"` | Coordinates of the weld point relative to body2. If relpose is not specified, the  meaning of this parameter is the same as for connect constraints except that it is  relative to body2. If relpose is specified, body1 will use the pose to compute its  anchor point. |
+| `anchor` | `real(3)` | no | `"0.0 0.0 0.0"` | Coordinates of the weld point relative to body2. If relpose is not specified, the  meaning of this parameter is the same as for connect constraints except that it is  relative to body2. If relpose is specified, body1 will use the pose to compute its  anchor point. |
 | `site1` | `string` | no | — | Name of a site belonging to the first body participating in the constraint. When  specified, site2 must also be specified. The (site1, site2) specification is a more  flexible alternative to the body-based specification: the sites are not required to  overlap at the default configuration (if they do not, the sites will snap together  at the beginning of the simulation), and changing the site position and orientation at  runtime will correctly change the position and orientation of the constraint. Note that torquescale still takes effect even when  using the site-based specification. |
 | `site2` | `string` | no | — | Name of a site belonging to the second body participating in the constraint. When  specified, site1 must also be specified. See the site1 description for more details. |
-| `relpose` | `real(7)` | yes | `"0.0 1.0 0.0 0.0 0.0 0.0 0.0"` | This attribute specifies the relative pose (3D position followed by 4D quaternion  orientation) of body2 relative to body1. If the quaternion part (the last 4  components) are all zeros, as in the default setting, this attribute is ignored and  the relative pose is the one corresponding to the model reference pose in qpos0. |
-| `torquescale` | `real` | yes | `1.0` | A constant that scales the angular residual (angular constraint violation). Intuitively  this coefficient defines how much the weld cares about rotational displacements versus  translational displacements. Setting this value to 0 makes the weld behave like a  connect constraint. This value has units of length and can be understood as the  diameter of a flat patch of glue sticking the two bodies together. |
+| `relpose` | `real(7)` | no | `"0.0 1.0 0.0 0.0 0.0 0.0 0.0"` | This attribute specifies the relative pose (3D position followed by 4D quaternion  orientation) of body2 relative to body1. If the quaternion part (the last 4  components) are all zeros, as in the default setting, this attribute is ignored and  the relative pose is the one corresponding to the model reference pose in qpos0. |
+| `torquescale` | `real` | no | `1.0` | A constant that scales the angular residual (angular constraint violation). Intuitively  this coefficient defines how much the weld cares about rotational displacements versus  translational displacements. Setting this value to 0 makes the weld behave like a  connect constraint. This value has units of length and can be understood as the  diameter of a flat patch of glue sticking the two bodies together. |
 

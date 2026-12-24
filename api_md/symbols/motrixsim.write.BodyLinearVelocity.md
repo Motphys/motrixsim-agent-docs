@@ -4,11 +4,17 @@ Module: [`motrixsim.write`](../modules/motrixsim.write.md)
 
 A write source for the world linear velocities of selected floating bodies.
 
+    None selects all floating bodies; mocaps do not support velocity writes.
+
+    Raises:
+        ValueError: At compile time, if a selected body is a mocap or is neither a floating
+            body nor a mocap.
+
 ## Properties
 
 | Name | Type | Description |
 |------|------|-------------|
-| `selection` | `Optional[list[Any]]` | list[str] \| list[int] \| None: Target floating bodies given by names or indices, or |
+| `selection` | `Optional[list[Any]]` | Targets by name or index; None selects eligible bodies in model order. |
 
 ### selection
 
@@ -16,14 +22,14 @@ A write source for the world linear velocities of selected floating bodies.
 selection: Optional[list[Any]]
 ```
 
-list[str] | list[int] | None: Target floating bodies given by names or indices, or
-    `None` for all floating bodies in body model order.
+Targets by name or index; None selects eligible bodies in model order.
+    See the class documentation for whether mocap bodies are supported.
 
 ## Methods
 
 | Name | Signature | Description |
 |------|-----------|-------------|
-| `__new__` | `(cls, selection: Optional[Any] = None) -> BodyLinearVelocity` | Create a write source for world linear velocities of floating bodies selected by names |
+| `__new__` | `(cls, selection: Optional[Any] = None) -> BodyLinearVelocity` | Create a body write source. See the class documentation for values and eligibility. |
 
 ### __new__
 
@@ -31,15 +37,10 @@ list[str] | list[int] | None: Target floating bodies given by names or indices, 
 def __new__(cls, selection: Optional[Any] = None) -> BodyLinearVelocity
 ```
 
-Create a write source for world linear velocities of floating bodies selected by names
-        or indices.
+Create a body write source. See the class documentation for values and eligibility.
 
         Args:
-            selection: Floating bodies given by
-                names or indices, or `None` for all floating bodies in body model order. The
-                given order defines the buffer layout; names and indices must not be mixed and
-                duplicates are rejected at compile time. Indices address the body model order.
-
-        Raises:
-            ValueError: At compile time, if a selected body is a mocap or is neither a floating
-                body nor a mocap.
+            selection: Target bodies.
+                None selects eligible bodies in model order. Explicit order is preserved.
+                Names and indices must not be mixed; duplicate or ineligible targets are rejected.
+                An empty list selects no bodies.

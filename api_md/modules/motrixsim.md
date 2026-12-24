@@ -14,6 +14,7 @@
 - [`CameraMgr`](../symbols/motrixsim.CameraMgr.md)
 - [`ContactQuery`](../symbols/motrixsim.ContactQuery.md)
 - [`ContactSensor`](../symbols/motrixsim.ContactSensor.md)
+- [`DeformableSceneSource`](../symbols/motrixsim.DeformableSceneSource.md) - Independent snapshot of a Model's deformable build sources.
 - [`DisjointIndices`](../symbols/motrixsim.DisjointIndices.md)
 - [`FloatingBase`](../symbols/motrixsim.FloatingBase.md) - The FloatingBase object represents a floating base in the scene.
 - [`GeneralActuator`](../symbols/motrixsim.GeneralActuator.md) - General actuator (MJCF ``<general>``).
@@ -35,6 +36,7 @@
 - [`LidarScanStatus`](../symbols/motrixsim.LidarScanStatus.md) - Lightweight LiDAR measurement status for a SceneData selection.
 - [`LidarSensor`](../symbols/motrixsim.LidarSensor.md)
 - [`Link`](../symbols/motrixsim.Link.md) - The Link object represents a kinematic link in the scene.
+- [`MeshAssetView`](../symbols/motrixsim.MeshAssetView.md) - An independent snapshot of one mesh asset in geometry coordinates.
 - [`Mocap`](../symbols/motrixsim.Mocap.md) - The Mocap object represents a motion capture body in the scene. it can will participate in the
 - [`MotorActuator`](../symbols/motrixsim.MotorActuator.md) - Motor actuator (MJCF ``<motor>``). Direct torque/force control with fixed gain = 1.0.
 - [`Options`](../symbols/motrixsim.Options.md) - The Options object represents the simulation options.
@@ -59,7 +61,7 @@
 ### forward_kinematic
 
 ```python
-def forward_kinematic(model: SceneModel, data: SceneData) -> None
+def forward_kinematic(model: SceneModel, data: SceneData, *, skip_collision: bool = False) -> None
 ```
 
 Update kinematics without advancing simulation time.
@@ -67,15 +69,17 @@ Update kinematics without advancing simulation time.
     Args:
         model: The scene model.
         data: The scene data, optionally batched or indexed.
+        skip_collision: Skip collision and raycast/touch sampling, refreshing only
+            kinematics and dependent state observations. Defaults to False.
 
     Note:
-        Equivalent to ``model.forward_kinematic(data)``. Static LiDAR refreshes on each call;
-        raycast cameras capture only their first frame after initialization or reset. Changing
-        DoF positions alone does not invalidate an existing camera image, so the cached image
-        may not match the current pose. This call does not bypass camera ``update_period``.
+        Equivalent to ``model.forward_kinematic(data, skip_collision=skip_collision)``.
+        By default, static LiDAR refreshes and cameras capture invalid or currently due frames;
+        update_period=0 captures on every call. No simulation clock advances.
 
-        Rolling LiDAR is not measured by this function. After reset, physics steps must
-        complete a new full scan according to ``hz`` before LiDAR ``ready`` becomes true.
+        Rolling LiDAR may re-acquire the current window without advancing its phase or
+        publishing a completed scan. Successful physics steps must complete a full period
+        before LiDAR ready becomes true after reset.
         Cached pre-reset values remain readable but are not valid observations.
         Only the environments in the supplied data view are updated.
 
@@ -146,7 +150,7 @@ Get the numpy dtype name of the scalar type used by this build.
 ### step
 
 ```python
-def step(model: SceneModel, data: SceneData, result: Optional[numpy.typing.NDArray[numpy.int32]] = None) -> None
+def step(model: SceneModel, data: SceneData, result: Optional[numpy.typing.NDArray[numpy.int32]] = None, *, post_kinematics: bool = False) -> None
 ```
 
 Advance the simulation by one step.
@@ -156,6 +160,8 @@ Advance the simulation by one step.
         data: The scene data.
         result: Optional writable C-contiguous output with shape
             ``data.shape``; use a zero-dimensional array for a single environment.
+        post_kinematics: Refresh endpoint kinematics after a successful step.
+            Defaults to False. Does not repeat collision computation or sensor sampling.
 
     Note:
         Status codes are 0 for success, 1 for LargeVelocity, 2 for NonFinite,

@@ -4,11 +4,21 @@ Module: [`motrixsim.write`](../modules/motrixsim.write.md)
 
 A write source for damping overrides of selected actuators.
 
+    None selects position and general actuators; velocity actuators are not eligible.
+
+    Raises:
+        ValueError: At compile time, if a selected actuator type does not support damping
+            overrides (only position and general actuators do).
+
+    Note:
+        Per-instance values that are negative, NaN, or infinite are ignored during execution
+        and keep the previous override.
+
 ## Properties
 
 | Name | Type | Description |
 |------|------|-------------|
-| `selection` | `Optional[list[Any]]` | list[str] \| list[int] \| None: Target actuators given by names or indices, or `None` |
+| `selection` | `Optional[list[Any]]` | Targets by name or index; None selects eligible targets in model order. |
 
 ### selection
 
@@ -16,14 +26,14 @@ A write source for damping overrides of selected actuators.
 selection: Optional[list[Any]]
 ```
 
-list[str] | list[int] | None: Target actuators given by names or indices, or `None`
-    for all actuators that support damping overrides.
+Targets by name or index; None selects eligible targets in model order.
+    See the class documentation for eligibility.
 
 ## Methods
 
 | Name | Signature | Description |
 |------|-----------|-------------|
-| `__new__` | `(cls, selection: Optional[Any] = None) -> ActuatorDampingOverride` | Create a write source for damping overrides of actuators selected by names or indices. |
+| `__new__` | `(cls, selection: Optional[Any] = None) -> ActuatorDampingOverride` | Create a write source. See the class documentation for values and eligibility. |
 
 ### __new__
 
@@ -31,18 +41,10 @@ list[str] | list[int] | None: Target actuators given by names or indices, or `No
 def __new__(cls, selection: Optional[Any] = None) -> ActuatorDampingOverride
 ```
 
-Create a write source for damping overrides of actuators selected by names or indices.
+Create a write source. See the class documentation for values and eligibility.
 
         Args:
-            selection: Actuators given by names or
-                indices, or `None` for all actuators that support damping overrides (position
-                and general actuators). The given order defines the buffer layout; names and
-                indices must not be mixed and duplicates are rejected at compile time.
-
-        Raises:
-            ValueError: At compile time, if a selected actuator type does not support damping
-                overrides (only position and general actuators do).
-
-        Note:
-            Per-instance values that are negative, NaN, or infinite are ignored during execution
-            and keep the previous override.
+            selection: Target entities.
+                None selects eligible targets in model order. Explicit order is preserved.
+                Names and indices must not be mixed; duplicate or ineligible targets are rejected.
+                An empty list selects no targets.

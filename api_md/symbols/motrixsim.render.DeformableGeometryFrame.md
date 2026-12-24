@@ -8,12 +8,12 @@ One frame of deformable geometry.
 
 | Name | Signature | Description |
 |------|-----------|-------------|
-| `__new__` | `(cls, positions: Any, normals: Any, indices: Any, draws: Sequence[DeformableGeometryDraw]) -> DeformableGeometryFrame` | Create one frame of deformable geometry. |
+| `__new__` | `(cls, positions: Any, normals: Any, indices: Any, groups: Sequence[DeformableGeometryGroup], uvs: Optional[Any] = None) -> DeformableGeometryFrame` | Create one frame of deformable geometry. |
 
 ### __new__
 
 ```python
-def __new__(cls, positions: Any, normals: Any, indices: Any, draws: Sequence[DeformableGeometryDraw]) -> DeformableGeometryFrame
+def __new__(cls, positions: Any, normals: Any, indices: Any, groups: Sequence[DeformableGeometryGroup], uvs: Optional[Any] = None) -> DeformableGeometryFrame
 ```
 
 Create one frame of deformable geometry.
@@ -26,5 +26,9 @@ Create one frame of deformable geometry.
             positions: One-dimensional, C-contiguous float32 vertex positions.
             normals: One-dimensional, C-contiguous float32 vertex normals.
             indices: One-dimensional, C-contiguous uint32 triangle indices.
-            draws: Fixed-order draw items over the shared index
-        buffer.
+            groups: Semantic surface/region slices over the
+                shared index buffer.
+            uvs: C-contiguous float32 UV0 pairs as an (N, 2) or flat (2*N,)
+                array. Mesh UVs are ignored when no bound material uses them. Otherwise,
+                provide UVs for the first non-empty frame and whenever more vertices need
+                coverage. None reuses the previous UV buffer.

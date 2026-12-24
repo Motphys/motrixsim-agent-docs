@@ -3,6 +3,9 @@
 ## Classes
 
 - [`ActuatorControls`](../symbols/motrixsim.query.ActuatorControls.md) - A query source for actuator control values.
+- [`ActuatorDampingOverride`](../symbols/motrixsim.query.ActuatorDampingOverride.md) - A query source for the effective damping of selected actuators.
+- [`ActuatorForceRangeOverride`](../symbols/motrixsim.query.ActuatorForceRangeOverride.md) - A query source for the effective output force or torque bounds of selected actuators.
+- [`ActuatorKpOverride`](../symbols/motrixsim.query.ActuatorKpOverride.md) - A query source for the effective kp of selected position actuators.
 - [`BodyDofPosition`](../symbols/motrixsim.query.BodyDofPosition.md) - A query source for the DoF positions of one body.
 - [`BodyDofVelocity`](../symbols/motrixsim.query.BodyDofVelocity.md) - A query source for the DoF velocities of one body.
 - [`DofPosition`](../symbols/motrixsim.query.DofPosition.md) - A query source for all DoF positions.
@@ -23,10 +26,16 @@
 - [`JointQuaternion`](../symbols/motrixsim.query.JointQuaternion.md) - A query source for the local orientation quaternions of selected ball joints.
 - [`JointVelocity`](../symbols/motrixsim.query.JointVelocity.md) - A query source for velocities of selected single-DoF joints.
 - [`LinkAngularVelocity`](../symbols/motrixsim.query.LinkAngularVelocity.md) - A query source for the world angular velocities of selected links.
+- [`LinkCenterOfMassOverride`](../symbols/motrixsim.query.LinkCenterOfMassOverride.md) - A query source for the effective center of mass of selected links.
+- [`LinkInertiaOverride`](../symbols/motrixsim.query.LinkInertiaOverride.md) - A query source for the effective inertia of selected links.
 - [`LinkLinearVelocity`](../symbols/motrixsim.query.LinkLinearVelocity.md) - A query source for the world linear velocities of selected links.
+- [`LinkMassOverride`](../symbols/motrixsim.query.LinkMassOverride.md) - A query source for the effective mass of selected links.
 - [`LinkNetContactForces`](../symbols/motrixsim.query.LinkNetContactForces.md) - A query source for net contact forces and moments of selected links.
 - [`LinkPosition`](../symbols/motrixsim.query.LinkPosition.md) - A query source for the world positions of selected links.
+- [`LinkPrincipalAxesOverride`](../symbols/motrixsim.query.LinkPrincipalAxesOverride.md) - A query source for the effective principal axes of selected links.
+- [`LinkPrincipalMomentsOverride`](../symbols/motrixsim.query.LinkPrincipalMomentsOverride.md) - A query source for the effective principal moments of selected links.
 - [`LinkRotation`](../symbols/motrixsim.query.LinkRotation.md) - A query source for the world rotations of selected links.
+- [`LinkRotationMatrix`](../symbols/motrixsim.query.LinkRotationMatrix.md) - A query source for the world rotation matrices of selected links.
 - [`QueryField`](../symbols/motrixsim.query.QueryField.md) - Read-only metadata for one compiled query field.
 - [`QueryPlan`](../symbols/motrixsim.query.QueryPlan.md) - A model-bound compiled plan for gathering multiple physics outputs in one call.
 - [`QueryProgram`](../symbols/motrixsim.query.QueryProgram.md) - A plan-bound query program that owns reusable output storage and executes the query.

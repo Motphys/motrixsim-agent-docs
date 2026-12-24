@@ -16,6 +16,7 @@ A plan-bound write program that owns a reusable input buffer and executes the wr
 | `buffer` | `numpy.typing.NDArray[numpy.float32]` | numpy.ndarray: Contiguous write buffer; every field owns a disjoint region. |
 | `fields` | `list[WriteField]` | Read-only field metadata. |
 | `forward_kinematic` | `bool` | Whether every execution runs forward kinematics after applying the writes. |
+| `max_workers` | `Optional[int]` | int \| None: Requested outer job budget, or None for automatic shared-pool splitting. |
 | `reset` | `bool` | Whether every execution resets each selected world before applying the writes. |
 | `reset_overrides` | `bool` | Whether the plan-level reset also restores override buffers to the Model defaults. |
 | `shape` | `tuple` | tuple[int, ...]: SceneData batch shape used to allocate this program. |
@@ -43,6 +44,14 @@ forward_kinematic: bool
 ```
 
 Whether every execution runs forward kinematics after applying the writes.
+
+### max_workers
+
+```python
+max_workers: Optional[int]
+```
+
+int | None: Requested outer job budget, or None for automatic shared-pool splitting.
 
 ### reset
 

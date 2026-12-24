@@ -4,11 +4,15 @@ Module: [`motrixsim.write`](../modules/motrixsim.write.md)
 
 A write source for center-of-mass overrides of selected links.
 
+    Note:
+        The center of mass is expressed in the link local frame. Any non-finite component
+        keeps that target's previous override.
+
 ## Properties
 
 | Name | Type | Description |
 |------|------|-------------|
-| `selection` | `Optional[list[Any]]` | list[str] \| list[int] \| None: Target links given by names or indices, or `None` for |
+| `selection` | `Optional[list[Any]]` | Target links by name or index; None selects dynamic links in model order. |
 
 ### selection
 
@@ -16,14 +20,13 @@ A write source for center-of-mass overrides of selected links.
 selection: Optional[list[Any]]
 ```
 
-list[str] | list[int] | None: Target links given by names or indices, or `None` for
-    all links that support mass-property overrides.
+Target links by name or index; None selects dynamic links in model order.
 
 ## Methods
 
 | Name | Signature | Description |
 |------|-----------|-------------|
-| `__new__` | `(cls, selection: Optional[Any] = None) -> LinkCenterOfMassOverride` | Create a write source for center-of-mass overrides of links selected by names or |
+| `__new__` | `(cls, selection: Optional[Any] = None) -> LinkCenterOfMassOverride` | Create a link write source. See the class documentation for values. |
 
 ### __new__
 
@@ -31,18 +34,16 @@ list[str] | list[int] | None: Target links given by names or indices, or `None` 
 def __new__(cls, selection: Optional[Any] = None) -> LinkCenterOfMassOverride
 ```
 
-Create a write source for center-of-mass overrides of links selected by names or
-        indices.
+Create a link write source. See the class documentation for values.
 
         Args:
-            selection: Links given by names or
-                indices, or `None` for all links that support mass-property overrides (neither
-                mocap nor world-fixed). The given order defines the buffer layout; names and
-                indices must not be mixed and duplicates are rejected at compile time.
-
-        Raises:
-            ValueError: At compile time, if a selected link is a mocap or fixed to the world.
+            selection: Target links.
+                None selects dynamic links in model order. Explicit order is preserved.
+                Names and indices must not be mixed; duplicate targets are rejected.
 
         Note:
-            The center of mass is expressed in the link local frame. Per-instance values with
-            non-finite components are ignored during execution and keep the previous override.
+            Each target uses the domain setter independently.
+            Invalid targets keep their previous value; other targets and worlds continue.
+
+        Raises:
+            ValueError: If an explicit target is mocap or fixed to the world.

@@ -14,6 +14,7 @@ The Joint object represents a joint in the scene.
 |------|------|-------------|
 | `armature` | `float` | The model armature value of the joint. |
 | `axis` | `numpy.typing.NDArray[numpy.float32]` | NDArray[float]: The motion axis of the joint. |
+| `damping` | `float` | The model passive damping coefficient of the joint. |
 | `dof_pos_index` | `int` | The position DoF address of the joint. |
 | `dof_vel_index` | `int` | The velocity DoF address of the joint. |
 | `frictionloss` | `float` | The model friction loss value of the joint. |
@@ -49,6 +50,14 @@ NDArray[float]: The motion axis of the joint.
         The axis is normalized automatically when the joint is created.
         For spherical joints, the axis concept doesn't apply in the same way
         as they have full rotational freedom.
+
+### damping
+
+```python
+damping: float
+```
+
+The model passive damping coefficient of the joint.
 
 ### dof_pos_index
 
@@ -160,10 +169,12 @@ NDArray[float]: The range limits of the joint.
 | Name | Signature | Description |
 |------|-----------|-------------|
 | `get_armature_override` | `(self, data: SceneData) -> numpy.typing.NDArray[numpy.float32]` | Get the armature override value from the scene data. |
+| `get_damping_override` | `(self, data: SceneData) -> numpy.typing.NDArray[numpy.float32]` | Get the effective passive damping coefficient from the scene data. |
 | `get_dof_pos` | `(self, data: SceneData) -> numpy.typing.NDArray[numpy.float32]` | Get the DoF positions of the joint. |
 | `get_dof_vel` | `(self, data: SceneData) -> numpy.typing.NDArray[numpy.float32]` | Get the DoF velocities of the joint. |
 | `get_frictionloss_override` | `(self, data: SceneData) -> numpy.typing.NDArray[numpy.float32]` | Get the friction loss override value from the scene data. |
 | `set_armature_override` | `(self, data: SceneData, armature: numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32]) -> None` | Override the armature value of the joint. |
+| `set_damping_override` | `(self, data: SceneData, damping: numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32]) -> None` | Override the passive damping coefficient of the joint. |
 | `set_dof_pos` | `(self, data: SceneData, position: Any) -> None` | Set the DoF positions of the joint. |
 | `set_dof_vel` | `(self, data: SceneData, velocity: Any) -> None` | Set the DoF velocities of the joint. |
 | `set_frictionloss_override` | `(self, data: SceneData, frictionloss: numpy.typing.NDArray[numpy.float32] \| Sequence[numpy.float32]) -> None` | Override the friction loss value of the joint. |
@@ -181,6 +192,24 @@ Get the armature override value from the scene data.
 
         Returns:
             NDArray[float]: The armature override value. Shape: ``(*data.shape,)``
+
+### get_damping_override
+
+```python
+def get_damping_override(self, data: SceneData) -> numpy.typing.NDArray[numpy.float32]
+```
+
+Get the effective passive damping coefficient from the scene data.
+
+        Args:
+            data: The scene data to query.
+
+        Returns:
+            NDArray[float]: The damping coefficient. Shape: ``(*data.shape,)``
+                Falls back to the model value when no override is present.
+
+        Raises:
+            RuntimeError: If the scene data belongs to a different model.
 
 ### get_dof_pos
 
@@ -240,6 +269,31 @@ Override the armature value of the joint.
 
         Note:
             If the armature is negative, NaN, or infinite, the override will be ignored.
+
+### set_damping_override
+
+```python
+def set_damping_override(self, data: SceneData, damping: numpy.typing.NDArray[numpy.float32] | Sequence[numpy.float32]) -> None
+```
+
+Override the passive damping coefficient of the joint.
+
+        Args:
+            data: The scene data to modify.
+            damping: The new damping coefficient.
+                - Shape (): Single value applied to all batches
+                - Shape: ``(*data.shape,)``: Per-batch values
+
+        Note:
+            Negative, NaN, and infinite values are ignored per instance.
+            The model damping and actuator damping are not modified.
+            Zero disables passive damping. The coefficient applies to every velocity DoF
+            of this joint through implicit integration; acceleration damping is unchanged.
+            Resetting the scene data restores the model default unless
+            ``reset_overrides=False`` is specified.
+
+        Raises:
+            RuntimeError: If the scene data belongs to a different model.
 
 ### set_dof_pos
 

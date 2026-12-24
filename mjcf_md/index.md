@@ -9,17 +9,19 @@ Motrixsim 支持的 MJCF XML 元素参考。`Path` 是本文档的元素唯一�
     - `extension/plugin`
   - [`compiler`](./compiler.md)
   - [`asset`](./asset.md)
-    - `asset/material`, `asset/mesh`, `asset/texture`, `asset/hfield`, `asset/gsplat` [PRO], `asset/model`, `asset/lidar` [MPEX]
+    - `asset/material`, `asset/mesh`, `asset/texture`, `asset/hfield`, `asset/gsplat` [MPEX], `asset/model`, `asset/lidar` [MPEX]
   - [`default`](./default.md)
     - `default/default`, `default/geom`, `default/joint`, `default/light`, `default/mesh`, `default/material`, `default/general`, `default/motor`, `default/position`, `default/velocity`, `default/adhesion`, `default/camera`, `default/site`, `default/pair`, `default/tendon`, `default/equality`
   - [`body`](./body.md)
-    - `body/inertial`, `body/joint`, `body/freejoint`, `body`, `body/attach`, `body/camera`, `body/frame`, `body/geom`, `body/gsplat` [PRO], `body/light`, `body/replicate`, `body/site`
+    - `body/inertial`, `body/joint`, `body/freejoint`, `body`, `body/attach`, `body/camera`, `body/frame`, `body/geom`, `body/gsplat` [MPEX], `body/light`, `body/replicate`, `body/site`
   - [`option`](./option.md)
     - `option/flag`
   - [`actuator`](./actuator.md)
     - `actuator/adhesion`, `actuator/general`, `actuator/motor`, `actuator/position`, `actuator/velocity`
+  - [`transmission`](./transmission.md) [MPEX]
+    - `transmission/surface` [MPEX]
   - [`visual`](./visual.md)
-    - `visual/headlight`, `visual/global`, `visual/quality`, `visual/map`, `visual/rgba`, `visual/probe` [MPEX], `visual/ssao` [MPEX], `visual/ssgi` [MPEX], `visual/tonemapping` [MPEX]
+    - `visual/headlight`, `visual/global`, `visual/quality`, `visual/map`, `visual/rgba`, `visual/fog` [MPEX], `visual/gsplat` [PRO], `visual/probe` [MPEX], `visual/ssao` [MPEX], `visual/ssgi` [MPEX], `visual/tonemapping` [MPEX], `visual/bloom` [MPEX]
   - [`equality`](./equality.md)
     - `equality/connect`, `equality/joint`, `equality/weld`
   - [`contact`](./contact.md)
@@ -98,7 +100,7 @@ Motrixsim 支持的 MJCF XML 元素参考。`Path` 是本文档的元素唯一�
 | `extension/plugin/instance/config` | `config` | `extension.md` | `extension/plugin/instance` | none |
 | `keyframe` | `keyframe` | `keyframe.md` | `mujoco` | `keyframe/key` |
 | `keyframe/key` | `key` | `keyframe.md` | `keyframe` | none |
-| `mujoco` | `mujoco` | `index.md` | `none` | `extension`, `compiler`, `asset`, `default`, `body`, `option`, `actuator`, `visual`, `equality`, `contact`, `tendon`, `custom`, `sensor`, `statistic`, `keyframe` |
+| `mujoco` | `mujoco` | `index.md` | `none` | `extension`, `compiler`, `asset`, `default`, `body`, `option`, `actuator`, `transmission`, `visual`, `equality`, `contact`, `tendon`, `custom`, `sensor`, `statistic`, `keyframe` |
 | `option` | `option` | `option.md` | `mujoco` | `option/flag` |
 | `option/flag` | `flag` | `option.md` | `option` | none |
 | `sensor` | `sensor` | `sensor.md` | `mujoco` | `sensor/touch`, `sensor/accelerometer`, `sensor/velocimeter`, `sensor/gyro`, `sensor/force`, `sensor/torque`, `sensor/jointpos`, `sensor/jointvel`, `sensor/jointactuatorfrc`, `sensor/ballquat`, `sensor/ballangvel`, `sensor/jointlimitpos`, `sensor/jointlimitvel`, `sensor/jointlimitfrc`, `sensor/tendonpos`, `sensor/tendonvel`, `sensor/tendonlimitpos`, `sensor/tendonlimitvel`, `sensor/tendonlimitfrc`, `sensor/actuatorpos`, `sensor/actuatorvel`, `sensor/actuatorfrc`, `sensor/framepos`, `sensor/framequat`, `sensor/framexaxis`, `sensor/frameyaxis`, `sensor/framezaxis`, `sensor/framelinvel`, `sensor/frameangvel`, `sensor/framelinacc`, `sensor/frameangacc`, `sensor/subtreecom`, `sensor/subtreelinvel`, `sensor/subtreeangmom`, `sensor/distance`, `sensor/normal`, `sensor/fromto`, `sensor/contact`, `sensor/lidar`, `sensor/raycastcamera` |
@@ -125,8 +127,13 @@ Motrixsim 支持的 MJCF XML 元素参考。`Path` 是本文档的元素唯一�
 | `tendon` | `tendon` | `tendon.md` | `mujoco` | `tendon/fixed` |
 | `tendon/fixed` | `fixed` | `tendon.md` | `tendon` | `tendon/fixed/joint` |
 | `tendon/fixed/joint` | `joint` | `tendon.md` | `tendon/fixed` | none |
-| `visual` | `visual` | `visual.md` | `mujoco` | `visual/headlight`, `visual/global`, `visual/quality`, `visual/map`, `visual/rgba`, `visual/probe`, `visual/ssao`, `visual/ssgi`, `visual/tonemapping` |
+| `transmission` | `transmission` | `transmission.md` | `mujoco` | `transmission/surface` |
+| `transmission/surface` | `surface` | `transmission.md` | `transmission` | none |
+| `visual` | `visual` | `visual.md` | `mujoco` | `visual/headlight`, `visual/global`, `visual/quality`, `visual/map`, `visual/rgba`, `visual/fog`, `visual/gsplat`, `visual/probe`, `visual/ssao`, `visual/ssgi`, `visual/tonemapping`, `visual/bloom` |
+| `visual/bloom` | `bloom` | `visual.md` | `visual` | none |
+| `visual/fog` | `fog` | `visual.md` | `visual` | none |
 | `visual/global` | `global` | `visual.md` | `visual` | none |
+| `visual/gsplat` | `gsplat` | `visual.md` | `visual` | none |
 | `visual/headlight` | `headlight` | `visual.md` | `visual` | none |
 | `visual/map` | `map` | `visual.md` | `visual` | none |
 | `visual/probe` | `probe` | `visual.md` | `visual` | none |
